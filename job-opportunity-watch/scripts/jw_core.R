@@ -33,7 +33,7 @@ jw_now <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%S")
 
 .tsv_read <- function(path) {
   if (!file.exists(path)) return(NULL)
-  as.data.frame(read_tsv(path, col_types = cols(.default = "c"), na = "NA", quote = "", progress = FALSE))
+  as.data.frame(readr::read_tsv(path, col_types = readr::cols(.default = "c"), na = "NA", quote = "", progress = FALSE))
 }
 
 .tsv_write <- function(df, path) {

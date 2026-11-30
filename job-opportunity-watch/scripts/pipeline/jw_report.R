@@ -106,6 +106,17 @@ jw_summary_data <- function(week = jw_week_id(), root = jw_root(), today = Sys.D
        lessons_pending = sum(!prob$reported & prob$severity %in% c("warn", "error")))
 }
 
+# Lines listing sources that were not read (blocked, HTTP error, error) or are search links with a session token, so the user
+# can decide on a replacement; empty vector when there are none.
+jw_sources_attention <- function(s1, max_lines = 15) {
+  bad <- s1[s1$status %in% c("blocked", "http_error", "error") |
+              (s1$status == "search_engine" & jw_search_session_token(s1$url)), , drop = FALSE]
+  if (!nrow(bad)) return(character())
+  c("", sprintf("Needing a decision (%d): replace the link (`jw_find_replacement()`), or accept.", nrow(bad)),
+    utils::head(sprintf("- %s | %s%s | %s", bad$status, ifelse(is.na(bad$http), "", paste0("HTTP ", bad$http, " | ")),
+                        substr(bad$url, 1, 90), substr(ifelse(is.na(bad$note), "", bad$note), 1, 80)), max_lines))
+}
+
 jw_write_summary <- function(week = jw_week_id(), root = jw_root(), today = Sys.Date(), max_lines = 15) {
   d <- jw_summary_data(week, root, today)
   # Expired with a future deadline is a stale listing: show the s4 note so it does not look like a data error
@@ -124,6 +135,7 @@ jw_write_summary <- function(week = jw_week_id(), root = jw_root(), today = Sys.
     if (!is.null(d$sources)) sprintf("%d sources; flags: %s; statuses: %s.", nrow(d$sources),
       paste(sprintf("%s %d", names(table(d$sources$flag)), table(d$sources$flag)), collapse = ", "),
       paste(sprintf("%s %d", names(table(d$sources$status)), table(d$sources$status)), collapse = ", ")) else "no probe data",
+    if (!is.null(d$sources)) jw_sources_attention(d$sources, max_lines),
     "", "## Discovery", if (!is.null(d$s5)) sprintf("%d leads, %d verified.", nrow(d$s5), sum(d$s5$lead_status == "verified")) else paste("stage s5:", d$stage_status[["s5"]]),
     "", "## Run log", sprintf("%d problem(s) recorded; %d not yet turned into lessons.", nrow(d$problems), d$lessons_pending))
   writeLines(lines, file.path(jw_run_dir(week, root), "summary.md"), useBytes = TRUE)

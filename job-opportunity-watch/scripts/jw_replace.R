@@ -43,11 +43,30 @@ jw_find_replacement <- function(url, max_candidates = 8, verbose = TRUE) {
     }
   }
   if (!length(cand)) return(data.frame())
-  d <- do.call(rbind, cand); d <- d[!duplicated(jw_key(d$url)) & jw_key(d$url) != jw_key(url), ]
-  d$score <- vapply(d$url, function(u) length(intersect(old, .tokens(u))) + 2 * grepl(.job_url_re, tolower(u)) +
+  score <- function(d) vapply(d$url, function(u) length(intersect(old, .tokens(u))) + 2 * grepl(.job_url_re, tolower(u)) +
                       (if (u == paste0(root, "/")) -3 else 0) +
                       # deep pages are usually single vacancies, not the listing
                       -0.3 * length(strsplit(sub("^https?://[^/]+/?", "", sub("[?#].*$", "", u)), "/")[[1]]), 0)
+  prep <- function() { d <- do.call(rbind, cand); d[!duplicated(jw_key(d$url)) & jw_key(d$url) != jw_key(url), ] }
+  d <- prep(); d$score <- score(d)
+  # 4. hub follow: a moved site often keeps a careers hub whose job-like links lead to the listing one click deeper
+  # Same host is compared without scheme (a moved site may switch http to https). Links come from the raw HTML, because
+  # the probe's anchor list drops navigation menus, where the vacancy page is often linked.
+  host <- function(u) sub("^www\\.", "", sub("^https?://([^/]+).*$", "\\1", u))
+  hub_urls <- character(); h <- d[d$via %in% c("parent", "homepage-link") & host(d$url) == host(root) & d$url != paste0(root, "/"), ]
+  for (pg in utils::head(h$url[order(-h$score)], 3)) {
+    html <- .get_text(pg)
+    if (is.null(html)) next
+    hr <- unique(regmatches(html, gregexpr('(?<=href=")[^"#]+', html, perl = TRUE))[[1]])
+    hr <- unique(xml2::url_absolute(hr, pg))
+    hr <- hr[grepl("^https?://", hr) & host(hr) == host(root) & grepl(.job_url_re, tolower(hr))]
+    # Short paths first, so a menu link such as /vacancies survives the cut
+    hub_urls <- c(hub_urls, utils::head(hr[order(nchar(hr))], 30)); add(utils::head(hr[order(nchar(hr))], 30), "hub-link")
+  }
+  d <- prep(); d$score <- score(d)
+  # A link found on a hub page (even if a sitemap listed it first) whose last path segment is a listing word (vacancies, jobs, ...) is the likeliest listing page.
+  last <- tolower(sub("^.*/([^/]*)/?$", "\\1", sub("[?#].*$", "", d$url)))
+  d$score <- d$score + 2 * (jw_key(d$url) %in% jw_key(hub_urls) & grepl("^(vacanc|jobs?$|open-?positions|vacant|ledige|stillinger|stellen)", last))
   d <- d[order(-d$score), ]
   d <- utils::head(d, max_candidates * 2)
   # keep only candidates that answer; record the final URL

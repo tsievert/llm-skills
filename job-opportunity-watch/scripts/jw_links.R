@@ -115,6 +115,13 @@ jw_recency_label <- function(rec) {
   if (is.na(n) || n == 1L) paste("past", unit) else paste("past", n, paste0(unit, "s"))
 }
 
+# TRUE when a search URL carries Google parameters tied to one browser session (sca_esv, sxsrf, ...). Such a link
+# is stale later: re-run its query through web_search instead of trusting the URL.
+jw_search_session_token <- function(url) {
+  qs <- sub("^[^?]*\\??", "", sub("#.*$", "", url))
+  grepl("(^|&)(sca_esv|sxsrf|sca_upv|iflsig)=", qs)
+}
+
 # Note carried by a search_engine source: the full query with operators plus the time filter (read by s1, s4, s5).
 jw_search_note <- function(url) {
   sp <- jw_search_parts(url)

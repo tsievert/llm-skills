@@ -49,7 +49,7 @@ not guess or proceed on assumptions.
 4. **Scale to the real input** and re-measure; memory and time often scale with input size,
    so extrapolate from two sizes, not one.
    Before advising to cut a request, check the QOS/partition limits with named fields (`sacctmgr -P show qos format=Name,MaxTRESPerJob,MinTRES`; the wide default table truncates). `MinTRES` is a minimum a job must request, so a large-memory QOS cannot be sized down; only another partition helps.
-   Benchmarking a maximum (largest input per fit) is a different task from sizing a request: [references/capacity-benchmark.md](references/capacity-benchmark.md).
+   Benchmarking a maximum (largest input per fit) is a different task from sizing a request: [references/capacity-benchmark.md](references/capacity-benchmark.md). Write failures (errno 122) and per-task timing across array waves: [references/quota-and-disk.md](references/quota-and-disk.md).
 5. **Set the final request** with headroom: memory about 10-20% above measured peak,
    time about 20-50% above measured (time headroom is cheap but very long limits hurt
    backfill scheduling). Document the measured numbers in a comment.

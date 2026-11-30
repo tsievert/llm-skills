@@ -182,3 +182,13 @@ test_that("sitemap anchors: whole-site sitemap is filtered to vacancy-like URLs,
   expect_true("https://www.a.example/job/DTE475/postdoc-vole-ecology-fixed-term" %in% a$href)
   expect_true("postdoc vole ecology fixed term" %in% a$text)
 })
+
+test_that("jw_sources_attention lists unread sources and non-replayable search links only", {
+  source(file.path(here, "jw_report.R"))
+  s1 <- data.frame(status = c("ok", "http_error", "blocked", "search_engine", "search_engine"), http = c(200, 404, 403, NA, NA),
+                   url = c("https://a.org/x", "https://b.org/y", "https://c.com/z", "https://g.com/search?q=1", "https://g.com/search?q=2&sca_esv=9"),
+                   note = c(NA, NA, "bot challenge", NA, NA))
+  out <- jw_sources_attention(s1)
+  expect_match(out[2], "(3)", fixed = TRUE); expect_length(out, 5L)
+  expect_equal(jw_sources_attention(s1[1, ]), character())
+})

@@ -60,7 +60,9 @@ bullets below are for what remains after the ladder:
   endpoint whose host disallows robots is reported to the user, not used. EURES and Oracle portals can be
   switched to a JSON source with `json:eures` / `json:oracle` in the link note, once the user has accepted the
   terms in [portal-quirks.md](portal-quirks.md).
-- **`search_engine` links:** not fetchable (Google answers plain HTTP with a CAPTCHA or nothing; not bypassed).
+- **`search_engine` links:** not fetchable (Google answers plain HTTP with a CAPTCHA or nothing; not bypassed). A URL
+  with a session parameter (`sca_esv`, `sxsrf`) is stale later; `summary.md` lists it, with blocked and failed
+  sources, under "Needing a decision" so the user can replace the link or re-run its query.
   The probe's note holds the decoded query with all operators plus the URL's time filter, for example
   `(olfaction OR smell) research (job) -wiley -site:msu.edu  [time filter: past month]`. The key ignores
   tracking parameters (`sxsrf`, `ved`, `gs_lp`, `sca_esv`, `client`, fragment), so re-pasting the same search
@@ -104,7 +106,8 @@ bullets below are for what remains after the ladder:
 Retry once at the end of the run (503 and timeouts are often transient). If it still fails, in this order:
 
 1. `jw_find_replacement(url)`: parent paths, the site's sitemaps (robots.txt `Sitemap:` lines and common
-   names) and job-like links on the home page; returns scored candidates that answer with HTTP < 400.
+   names) and job-like links on the home page, then follows the best hub pages one click deeper (a moved site's
+   listing is usually linked from its careers hub); returns scored candidates that answer with HTTP < 400.
 2. `web_search` for the employer's name plus "vacancies" or "jobs" in the local language; prefer a result on the
    same domain; `webfetch` on the employer's home page.
 3. Probe the best candidate with `jw_probe_one()` and check that it lists vacancies (not one job, a news item or

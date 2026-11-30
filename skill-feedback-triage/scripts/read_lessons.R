@@ -370,6 +370,9 @@ lesson_print <- function(lessons, from = 1, n = 12, chars = 300) {
 # Stops before writing if any value is missing or not allowed; stops after writing if a key is absent.
 dispositions_record <- function(lessons, outcome, file, date = format(Sys.Date())) {
   stopifnot(length(outcome) == nrow(lessons))
+  # Closed and parked entries are not decided in a run: an NA outcome there is skipped, not an error.
+  skip <- is.na(outcome) & lessons$status %in% c("closed", "parked")
+  lessons <- lessons[!skip, , drop = FALSE]; outcome <- outcome[!skip]
   bad <- is.na(outcome) | !outcome %in% dispositions_allowed
   if (any(bad)) stop("missing or disallowed outcome for rows: ", paste(which(bad), collapse = ", "))
   for (o in unique(outcome)) dispositions_add(lessons[outcome == o, , drop = FALSE], o, file, date)

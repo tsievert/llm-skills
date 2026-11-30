@@ -60,6 +60,8 @@ test_that("search-engine links: operators and time filter kept, tracking paramet
   expect_false(identical(jw_key(g1), jw_key(sub("-wiley", "-jstor", g2))))
   expect_true(endsWith(jw_search_note(g1), "-site:msu.edu  [time filter: past month]"))
   expect_true(is.na(jw_search_note("https://www.google.com/search?tbs=qdr%3Am")))
+  expect_equal(jw_search_session_token(c(g1, "https://www.google.com/search?q=a&ved=1")), c(TRUE, FALSE))
+  expect_false(grepl("session", jw_search_note(g1)))
   expect_equal(jw_search_parts("https://www.google.com/search?q=a+b&as_qdr=y")$recency, "y")
   expect_equal(jw_key("https://Example.org/jobs/#top"), "https://example.org/jobs")
   f <- tempfile(fileext = ".csv")
