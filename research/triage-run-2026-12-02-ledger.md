@@ -157,4 +157,53 @@ Verification: `lint_skills()` (only info: pre-existing missing TOC in fulltext.m
 
 ### Status
 
-Skill edits made (not yet committed). Dispositions recorded and copied back: fix 382, 383, 385, 392, 393, 395, 400, 401, 402; add-note 391; park 387, 407, 406; no-change 381, 384, 386, 390, 394, 396, 397, 403, 405. Run not archived (no watermark, no move to `processed/`). The rework-log row for the openalex files is due after the commit.
+Skill edits made (not yet committed). Dispositions recorded and copied back: fix 382, 383, 385, 392, 393, 395, 400, 401, 402; add-note 391; park 387, 407, 406; no-change 381, 384, 386, 390, 394, 396, 397, 403, 405. Run not archived (no watermark, no move to `processed/`). The rework-log row for the openalex files is due after the commit (done: d3187a9, 1aa54aa).
+
+## Continuation 2: issues L (bash pitfalls) and N (job-opportunity-watch)
+
+### Entries (by title)
+
+| Issue | Entry | Skill named |
+|---|---|---|
+| L | nested heredoc with the same terminator truncated an append (141) | skill-lessons |
+| L | a very long bash heredoc append was silently cut off (161) | hpc-python-code |
+| L | sandbox blocked rm -rf of the repo's scratch examples folder (376) | skill-feedback-triage |
+| L | sed r command halves backslashes in inserted R code (378) | skill-feedback-triage |
+| L/J | pasted Windows scheduling commands failed because the shell was cmd (406, parked earlier) | openalex |
+| N | jw_find_replacement missed listing pages linked only from navigation menus (373) | job-opportunity-watch |
+| N | de-duplication kept the sitemap row and dropped a ranking bonus (374) | job-opportunity-watch |
+| N | a flag keyed on common Google URL parameters over-fired against fixtures (377) | job-opportunity-watch |
+
+### Local tests (Git Bash on Windows, scratch dir, 2026-12-02)
+
+| Entry | Test | Result |
+|---|---|---|
+| 141 | one heredoc nested via `$(cat <<EOF ... EOF)` inside another with the same terminator | reproduced: "here-document ... delimited by end-of-file" warning, then a syntax error; the append is lost |
+| 161 | a 103 KB script with a 1200-line quoted heredoc append, run by bash | NOT reproduced at shell level: all 1200 lines written. The cut-off in the report is therefore likely at the tool-call layer, not the shell; unproven |
+| 378 | text with a backslash written by printf, inserted with `sed '/MARK/r file'` | sed leaves the text byte-identical; the loss of one backslash level happens earlier, when the text passes through the bash tool call (already in the pitfalls table row for backslashes). The entry's cause (sed r) is wrong; its remedy (edit/write tool, then parse) is right |
+| 376 | skill text read | `work-copy.md` already says: do not retry a blocked `rm -rf`, `mv` instead; `rework.md` and `work-copy.md` say the test copies in `tmp-examples/` are deleted afterwards. This session removed a single named test file without a block |
+
+### Skill text and history read
+
+- `github-skill-maintenance/references/pitfalls.md` "Writing files safely" table (rows added 2026-11-23, commit d443d85): covers backslashes in heredoc/sed and long heredocs; says nothing about repeated terminators.
+- `job-opportunity-watch`: `jw_replace.R` already compares hosts without scheme or `www.`, reads raw HTML hrefs, and scores the hub bonus from a `hub_urls` set; `jw_links.R` `jw_search_session_token` already uses only `sca_esv|sxsrf|sca_upv|iflsig`. Introduced by a2dfac3 (2026-11-30), the commit of the session that wrote entries 373, 374, 377. The three entries describe the fixes that session made; no job-watch test folder exists, so the fixture claim in 377 cannot be re-run here.
+- `run_weekly.R` schtasks comment and `pipeline.md` line on scheduling: Git Bash form only (doubled slashes); no cmd variant (entry 406).
+
+### Patch gate (exact files)
+
+pitfalls.md: patch. run_weekly.R: patch. skill-lessons/SKILL.md, hpc-python-code/SKILL.md, work-copy.md, pipeline.md: rework-or-defer. Decision: edit only pitfalls.md and run_weekly.R; no edit to the other four (reasons in the table shown to the user).
+
+### Status
+
+Table shown; waiting for the user's choice; nothing edited, no dispositions written for these entries.
+
+### Edits and verification (continuation 2)
+
+| Change | File | Size |
+|---|---|---|
+| L1-L3: heredoc/sed rows rewritten (distinct terminators, no nesting, tool-call cut, loss at write time not in sed r) | github-skill-maintenance/references/pitfalls.md | 6512 to 6933 bytes |
+| L5: cmd.exe schtasks variant and shell statement | job-opportunity-watch/assets/pipeline/run_weekly.R (comment only) | 3503 to 3859 bytes |
+
+Verification: `parse()` of run_weekly.R succeeds; `lint_skills()` has no findings for the two skills. Not tested: the cmd schtasks command (would create a task); `skills-ref validate` (no SKILL.md changed).
+
+Dispositions recorded and copied back: fix 141, 161, 378, 406 (406 was parked earlier); park 376; already-present 373, 374, 377. `rework_defer` recorded for skill-lessons/SKILL.md (reason: pitfalls.md carries the rule). Run not archived.

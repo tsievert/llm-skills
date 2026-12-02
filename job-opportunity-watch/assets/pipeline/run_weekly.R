@@ -51,12 +51,17 @@ if (inherits(res, "error")) {
 }
 
 # ---- scheduling (Windows Task Scheduler via schtasks) -----------------------------------------
-# Not installed automatically: ask the user before adding a scheduled task. From Git Bash, give
-# schtasks its switches with a doubled slash, or the shell rewrites "/Create" etc. as paths:
+# Not installed automatically: ask the user before adding a scheduled task, and say which shell
+# each command is for (pasting the Git Bash form into cmd.exe fails with an invalid argument).
+# Git Bash: give schtasks its switches with a doubled slash, or the shell rewrites "/Create" as a path:
 #
 #   schtasks //Create //SC WEEKLY //D MON //TN "job-opportunity-watch" //TR \
 #     "\"C:\\Program Files\\R\\R-4.6.0\\bin\\Rscript.exe\" \"<skill-dir>\\assets\\pipeline\\run_weekly.R\"" \
 #     //ST 06:00
+#
+# cmd.exe: single slashes, one line, same quoting of the program path:
+#
+#   schtasks /Create /SC WEEKLY /D MON /TN "job-opportunity-watch" /TR "\"C:\Program Files\R\R-4.6.0\bin\Rscript.exe\" \"<skill-dir>\assets\pipeline\run_weekly.R\"" /ST 06:00
 #
 # Set JW_ROOT (and JW_SKILL if this file was copied elsewhere) as system/user environment
 # variables first, since a scheduled task does not inherit the interactive session's variables.

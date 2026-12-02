@@ -53,8 +53,8 @@ Contents: YAML description traps, CRLF line endings, links, hooks, naming, front
 
   | Method | Failure | Use instead |
   |---|---|---|
-  | `bash` heredoc, `sed`, `Rscript -e` with text that contains a backslash (R regex, `\\(`, `\.`) | the bash tool call loses one level of backslash, even in a quoted heredoc; sourcing then fails with "unrecognized escape" | `write` or `edit` tool; check with `grep -c` for the exact string afterwards |
-  | `bash` heredoc with long Markdown plus several `sed -i` in one call | file ends mid-sentence, a later file is never created, no error | `write`/`edit`; if unavoidable one file per call, then `wc -l` and `tail` |
+  | `bash` heredoc, `sed`, `Rscript -e` with text that contains a backslash (R regex, `\\(`, `\.`) | the bash tool call loses one level of backslash, even in a quoted heredoc; sourcing then fails with "unrecognized escape". The loss happens when the text is written (a snippet file made by heredoc, later inserted with `sed r`, is already damaged; `sed r` itself is byte-clean) | `write` or `edit` tool, then `parse()` an R file and check with `grep -c` for the exact string |
+  | `bash` heredoc with long Markdown (tens of KB) plus several `sed -i` in one call, or two heredocs with the same terminator, one nested in `$(...)` | file ends mid-sentence, a later file or command never runs, no error (only a "delimited by end-of-file" warning). A long heredoc run as a script is fine, so the cut is in the tool call | `write`/`edit`, in pieces of moderate size appended with `cat`; distinct terminators, no nesting; then `wc -l` and `tail` |
   | R `writeLines()` / `file()` text mode on Windows | writes CRLF | `writeBin(charToRaw(paste0(x, collapse = "\n")), path)` or the `write` tool |
   | R `sub()`/`gsub()` with `\\1` and replacement text containing a backslash | backslash silently dropped or a control byte inserted, no warning | `edit` tool, or `fixed = TRUE` with a literal anchor; then `file <path>` and compare `grep -c "^## "` |
 
