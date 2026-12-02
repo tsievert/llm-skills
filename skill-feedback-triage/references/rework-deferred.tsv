@@ -11,3 +11,4 @@ date	target	reason
 2026-11-27	skill-feedback-triage/SKILL.md	triage run: fixes placed in references; user deferred rework again
 2026-12-02	skill-lessons/SKILL.md	one-clause pointer to the pitfalls heredoc row not worth a rework; pitfalls.md carries the rule
 2026-12-02	keypoint-moseq/references/common-problems.md	flat table of upstream problems; new items are rows with no overlap or contradiction
+2026-12-02	github-skill-maintenance/references/pitfalls.md	2026-12-02 triage: flat list and decision table; new items are bullets with no overlap or contradiction; rework limit of the run reached

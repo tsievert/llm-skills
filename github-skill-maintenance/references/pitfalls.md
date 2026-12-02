@@ -16,7 +16,9 @@ Contents: YAML description traps, CRLF line endings, links, hooks, naming, front
     `git ls-files --eol -o -m --exclude-standard <skill>` before lint and commit.
     Normalise as the last step before the first `lint_skills()` run, then re-check; lint after normalising, not before.
   - Untracked files: `git ls-files --eol` prints nothing, so use `file <path>`. Do not use `grep -c $'\r'`
-    (grep's CRLF autodetection can report 0).
+    (grep's CRLF autodetection reports 0 on a CRLF file); count CR bytes with `od -c` or `tr -cd '\r' < f | wc -c`.
+  - A path-based hook must resolve relative paths against the payload `cwd` (the edit tool passes relative paths). Verify a
+    hook by editing a deliberately CRLF test file; a file that is already LF proves nothing.
   - Fix with `sed -i 's/\r$//' <file>` in Git Bash. A plain append to a CRLF file may need an explicit `\r\n`.
   - If a multi-line `old_string` still fails with LF confirmed and a fresh `read` matching, retry with a short,
     unique single-line anchor; as a last resort `write(..., overwrite = TRUE)` the whole file, then re-check line
@@ -58,6 +60,8 @@ Contents: YAML description traps, CRLF line endings, links, hooks, naming, front
   | R `writeLines()` / `file()` text mode on Windows | writes CRLF | `writeBin(charToRaw(paste0(x, collapse = "\n")), path)` or the `write` tool |
   | R `sub()`/`gsub()` with `\\1` and replacement text containing a backslash | backslash silently dropped or a control byte inserted, no warning | `edit` tool, or `fixed = TRUE` with a literal anchor; then `file <path>` and compare `grep -c "^## "` |
 
+  Deleting: the sandbox blocks `rm -rf` of folders it did not create, and a blocked call cancels the whole command, including a preceding append. Never chain a delete after a write that must succeed; delete only named files plus `rmdir`, or `mv` a folder aside.
+
   Order matters for line endings: normalise with `sed -i 's/\r$//'` as the last step after the final `edit` or `write`, and confirm with `git ls-files --eol -m` before commit.
 - **A failing testthat run** can leave `_problems/` and `testthat-problems.rds` in the tests folder; they are git-ignored here, but delete them after a failure.
 
@@ -69,4 +73,5 @@ Contents: YAML description traps, CRLF line endings, links, hooks, naming, front
 - **A fetched docs page is weak evidence of absence.** Pages carry no version number and can omit topics; record "not mentioned", not "removed", and use release notes as the version-bearing source.
 - **Backticked `references/` or `scripts/` paths resolve inside the same skill.** `lint_skills()` reports
   "Referenced path does not exist" when a SKILL.md cites another skill's file that way (reported once,
-  2026-11-06). Cite the other skill by name and describe the file in words.
+  2026-11-06). Cite the other skill by name and describe the file in words. The same applies to a repo-root
+  script (for example a hook): name it ("repo-root hook `x.sh`") without a `scripts/` path.

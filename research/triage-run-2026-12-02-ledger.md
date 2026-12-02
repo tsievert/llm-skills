@@ -254,3 +254,39 @@ Table shown; waiting for the user's choice; nothing edited, no dispositions writ
 Three rows added to the "Other recurring problems" table of keypoint-moseq/references/common-problems.md (location-aware kappa, grid movie with no or fallback instances plus QC note, autotune cache write warnings): 10.8 KB to 12.5 KB. `lint_skills()` info only (SKILL.md size 11.9 KB, pre-existing missing TOC in another reference); `agentskills validate` valid. Not tested: all three behaviours (kpms not installed; documentation and one upstream thread are the evidence). `rework_defer` recorded for common-problems.md (flat table, no overlap).
 
 Dispositions recorded and copied back: fix 137, 151, 155, 128; add-note 154; already-present 136; park 143, 160. Run not archived.
+
+## Continuation 4: D/E, F, O and the two new session files (2026-12-02)
+
+Work copy remade (old copy moved to the scratch dir, not deleted: `rm -rf` of it was blocked by the sandbox). 35 files, 35 copied. Entry numbers below are for this work copy; match by title.
+
+### Issue groups (by title)
+
+| Issue | Content | Entries (titles) |
+|---|---|---|
+| D | quota / liveness / log-location notes | group disk quota hit mid-array (130); tqdm progress not visible in batch logs (138); grep for logs in the wrong directory (148) |
+| E | orchestrator and config hygiene | config files with overlapping keys (132); assistant guessed output file names (135); decision-file name collided with a glob (158); env var from shared config overrides a CLI value (159) |
+| F | DLC cspnext_s PAF TypeError | 238 |
+| O | R session cannot write outside the project | 399 |
+| P | pitfalls.md (github-skill-maintenance) | hook missed relative paths (414); grep -c hides CRLF (424); lint flags repo-root script path (415); chained append plus rm -rf blocked (417); edit tool multi-line failure (413) |
+| Q | triage process, small files | rework.md needs second approval (419); partial close-out loop (431); patch gate leaves no allowed edit (435) |
+| R | triage process, triage-method / scripts | large-inbox rule (410); churn table noisy (411); parked_recheck output (412); target_scan no files argument (416); issue letters in ledger (423); same-session fixes show as new (432); unfindable upstream claim (436) |
+| S | kpms merge renumbering | docs silent on renumbering (421); still unverified (426) |
+| T | openalex already reworked | I() advice (427); select with group_by (429) |
+
+### Research rows
+
+| Issue | Check | Result |
+|---|---|---|
+| D 130 | grep hpc skills | `hpc-resource-allocation/references/quota-and-disk.md` already has errno 122, group/fileset quota, soft-limit grace, pre-array footprint estimate, cleanup of partial checkpoints: already-present |
+| D 138 | grep | `hpc-python-code/SKILL.md` line 45 and `logging-and-console.md` line 52 cover tqdm disable and mininterval; liveness by mtime/status file not stated; single medium report, covered in spirit: already-present |
+| D 148 | skill text read | `hpc-cluster-docs/SKILL.md` deferred once (11 edits); one medium/unsure report: park |
+| E 135, 158 | skill text read (chaining-and-orchestrators.md, 12.4 KB) | no bullet on reading a step before globbing its outputs or on distinct file-name tokens. Reproduction not applicable (assistant behaviour). Evidence: one project each, high confidence, general |
+| E 132, 159 | same file | "Values read by the orchestrator must reach the jobs" bullet covers one half; precedence and env-var override not covered. medium/unsure: park |
+| F 238 | `gh search issues` in DeepLabCut/DeepLabCut for "prune_paf_graph", "cspnext bottom-up evaluate_network" | 0 hits (command ran, gh 2.106.0). Not reproducible (no DLC environment). Stays needs-info |
+| O 399 | environment behaviour of this assistant, not a skill claim | reject |
+| P | pitfalls.md read (6.9 KB): row on CRLF and hook exists (2026-12-02), nothing on CR counting with grep, relative-path testing, repo-root script lint, chained delete. 413 text exists (multi-line edit fails). Today's session also hit the rm -rf block again when remaking the work copy (third report with 376, 417) | patch gate: rework-or-defer (3 edits), never deferred |
+| Q | rework.md, archive-checklist.md read | both rework-or-defer, never deferred; limit of reworks reached this run |
+| R | triage-method.md (14.7 KB, over the 12 KB gate, deferred before), SKILL.md (12.0 KB, deferred three times), read_lessons.R (deferred) | no allowed edit without a rework. 410: the large-inbox rule was committed 15:23 after the entry's session (14:15): already-present, not a failed fix. 432: triage-method line 41 already has the same-day-commit check |
+| S | kpms not installed | unchanged, unverified |
+| T | api-quirks.md line 40 has the select/group_by rule; I() advice dropped in the rework | already-present |
+| Hand-off | the hand-off listed "F: DLC cspnext_s ..." and "D/E" by number only | groupings re-derived above |
