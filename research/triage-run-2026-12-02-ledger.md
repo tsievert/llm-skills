@@ -207,3 +207,50 @@ Table shown; waiting for the user's choice; nothing edited, no dispositions writ
 Verification: `parse()` of run_weekly.R succeeds; `lint_skills()` has no findings for the two skills. Not tested: the cmd schtasks command (would create a task); `skills-ref validate` (no SKILL.md changed).
 
 Dispositions recorded and copied back: fix 141, 161, 378, 406 (406 was parked earlier); park 376; already-present 373, 374, 377. `rework_defer` recorded for skill-lessons/SKILL.md (reason: pitfalls.md carries the rule). Run not archived.
+
+## Continuation 3: issues A and C (keypoint-moseq)
+
+### Entries (by title)
+
+| Issue | Entry (number in this work copy) |
+|---|---|
+| A | benign JAX CUDA plugin traceback on CPU nodes (136) |
+| A | XLA autotune cache write warnings when home quota is exceeded (137) |
+| A | grid movies need at least rows x cols instances, QC filter may bias against fast behaviours (151) |
+| A | user corrected misreading of syllable notes and QC interpretation (154) |
+| C | assistant misstated how kappa was chosen in Methods text (128) |
+| C | user asked for fewer checks and a direct next step (143) |
+| C | low kappa with more seeds versus location-aware, docs and upstream findings (155) |
+| C | single-seed scan understates variability, seed spread must be measured (160, names hpc-resource-allocation) |
+
+### Sources
+
+| Source | Status | Finding |
+|---|---|---|
+| https://keypoint-moseq.readthedocs.io/en/latest/FAQs.html | read | A syllable gets no grid movie if below `min_frequency` (default 0.005) or if there are too few usable instances to fill `rows` x `cols`; usable instances are filtered by `before_onset_sec`, `after_onset_sec`, `min_instance_duration_sec`. XLA cache at `~/.cache/keypoint_moseq/jax` (Linux); deleting it is safe; `JAX_COMPILATION_CACHE_DIR` set before starting Python moves it. FAQ says nothing on seeds, location-aware, float64, JAX warnings |
+| https://keypoint-moseq.readthedocs.io/en/latest/modeling.html | read | no location-aware, seed-variability or grid-layout text; full model needs lower kappa than AR-HMM |
+| github.com/dattalab/keypoint-moseq issue 267 | read | a user (not a maintainer) reports the location-aware model needs a larger kappa for the same median duration (1e6 standard against 1e10 location-aware); a maintainer says the right kappa is dataset-dependent, to judge by median duration, and that many users like location-aware |
+| upstream search "runaway", "noise confidence", "autotune", "seed variability" | read (0 hits) | the float64 runaway-noise issue in entry 155 was not found; not written into the skill |
+| upstream issue 334 (open) | read | parallel and sequential Kalman samplers settle at different log joints (float64, release 0.8.5 plus a jax-moseq branch); not the issue in entry 155; not used |
+| CRAN, OpenAlex | not applicable | no package or method claim |
+| Reproduction | not possible | kpms not installed; GPU and quota conditions not reproducible locally. The doc statements above are the check |
+
+### Skill text and history read
+
+- SKILL.md rule 5 and step 8, workflow reference kappa section: "single-seed scan can mislead" and "equal median duration does not imply equal syllable structure" and the Methods wording already exist. The single-seed phrase dates from d4c5490 (2026-11-26) and was restructured by a3e9624 today. Entry 160 (2026-12-02) therefore repeats something already in text; entry 128 (2026-12-01) predates today's Methods wording.
+- hpc-and-troubleshooting.md already says the CUDA plugin traceback on CPU nodes is harmless when the step status is ok (added 6714b62, 2026-11-19); entry 136 describes correct behaviour.
+- No text on grid-movie minimum instances, instance QC, XLA cache write warnings or location-aware kappa.
+
+### Patch gate (exact files)
+
+common-problems.md: rework-or-defer (5 edits, never deferred). keypoint-moseq-workflow.md and hpc-and-troubleshooting.md: rework-or-defer and deferred once before, so a further edit needs a rework first; the run already holds three reworks (rework.md limit one or two), so no edits go to those two files this run.
+
+### Status
+
+Table shown; waiting for the user's choice; nothing edited, no dispositions written for these entries.
+
+### Edits and verification (continuation 3)
+
+Three rows added to the "Other recurring problems" table of keypoint-moseq/references/common-problems.md (location-aware kappa, grid movie with no or fallback instances plus QC note, autotune cache write warnings): 10.8 KB to 12.5 KB. `lint_skills()` info only (SKILL.md size 11.9 KB, pre-existing missing TOC in another reference); `agentskills validate` valid. Not tested: all three behaviours (kpms not installed; documentation and one upstream thread are the evidence). `rework_defer` recorded for common-problems.md (flat table, no overlap).
+
+Dispositions recorded and copied back: fix 137, 151, 155, 128; add-note 154; already-present 136; park 143, 160. Run not archived.
