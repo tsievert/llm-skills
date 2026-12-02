@@ -43,6 +43,8 @@ Subset chosen by the user from a 53-entry actionable inbox. Other issues (A, C-J
 
 ## Hook status (K)
 
+- Continuation session (2026-12-02): see "Continuation" section at the end for the live EOL check.
+
 - Registered `write|edit` PostToolUse group in the global settings file (backup of the old file in the session scratch dir only). First live check: two edits made right after registering left the edited files CRLF, so the hook did not fire. Likely cause: the edit tool passes a relative `file_path`, and the first script version required `llm-skills/` in the path. Fixed by resolving a relative path against payload `cwd` (documented payload field); tested on synthetic relative and absolute paths. Still open: whether this conversation had the new settings loaded, and the real payload shape.
 - Edits made (K): new `scripts/normalise-eol-hook.sh`; CRLF bullet in `github-skill-maintenance/SKILL.md` replaced (10.9 KB to 11.1 KB, under 12 KB); two lines of `references/pitfalls.md` rewritten.
 
@@ -93,3 +95,66 @@ Design problem: the gates assume a small inbox and the patch gate comes before p
 Verification: lint_skills() on the three skills (one error fixed: a path to a repo-root script; remaining info: kpms 12.2 KB, two pre-existing provenance phrases, a pre-existing missing TOC in downstream-analysis.md); `uvx --from skills-ref agentskills validate` valid for all three. Not run: check_skill_links() (no Related-skills change), check_versions() (no new version claims), a live test of the merge recipe against an installed kpms.
 
 Dispositions recorded in the work copy and copied back: fix 150, 375, 389, 398, 404, 362, 366, 367, 368, 371; park 144, 152, 363, 369, 379. Run not archived (no watermark, no move to processed/): other issues remain open. Rework-log rows for kpms/SKILL.md and skill-feedback-triage/SKILL.md are due after the commit.
+
+## Continuation (2026-12-02, second conversation): checks and OpenAlex issues G, H, I, J
+
+### Pre-flight checks
+
+| Check | Result |
+|---|---|
+| EOL hook fires live | Yes. A CRLF test file in `tmp-examples/` (bytes verified with `od -c`; `grep -c` on Windows hides CR, do not use it for this) was edited with the edit tool and came back LF. Not logged: the raw payload (it works, so the `file_path` and `cwd` handling is adequate). Closes the open item under "Hook status (K)". |
+| kpms merge renumbering | Still unverified: kpms is not installed (no scratch venv). The workflow reference already says "unverified". Left as is. |
+
+### Grouping used for the OpenAlex entries (the original G-J letters were not in the ledger, so this is a re-derivation)
+
+| Issue | Content | Entries (by title) |
+|---|---|---|
+| G | API behaviour facts | 382 created_date 403, 385 future publication_date, 392 duplicate filter keys, 393 wildcards need `.exact`, 383 URL encoding |
+| H | Query-refinement guidance | 391 repository exclusion vs preprint servers, 400 bare abbreviations, 401 journal-quality lists |
+| I | Sharing links | 395 no api_key in public links, 402 website `q?oql=` link |
+| J | Scheduled digest | 387, 407 (new-skill-suggestion), 406 (Windows shell for schtasks; belongs with issue L) |
+
+### Live API tests (keyed, 2026-12-02, httr2)
+
+| Entry | Test | Result |
+|---|---|---|
+| 382 | `from_created_date:` filter; `sort=created_date:desc` | both HTTP 403 "Plan upgrade required ... daily sync, Member+ and Partner plans" (reproduced) |
+| 385 | `publication_year:2027` | 7274 works already exist with 2027 dates; `to_publication_date:2026-12-02` works on the keyed free tier (reproduced) |
+| 392 | repeated `type:` keys | repeated key is an intersection: `type:article,type:review` = 0 and `type:review,type:article` = 0; `type:article\|review,type:review\|dataset` = 657 (= review only). Resolves the entry's "unknown merge behaviour". `type:article\|!review` returns 400 ("! only at the beginning of an OR query") |
+| 393 | wildcard in `title_and_abstract.search` vs `.exact` | stemmed field HTTP 400 with fix hint, `.exact` 200 (216,791 hits). Already documented in two files (reproduced; the session did not read them) |
+| 383 | hand-built URL with spaces | raw spaces: curl "Malformed input". `I()` wrapper with `req_url_query`: the same failure. Default `req_url_query(filter = "... spaces ...")`: 200. `URLencode(reserved = TRUE)` with `%7C %28 %29` restored: 200. `+` for spaces: 200. **Existing text in query-refinement.md ("pass spaces unencoded, wrap the string in I()") is wrong for spaces; it fails.** |
+| 400 | bare `TESE` vs with co-term vs phrase | 93,867 vs 2,557 vs 3,013 hits (reproduced) |
+| 401 | `GET /source-lists` | 72 lists (cwts-core, norway-1, ...); `primary_location.source.listed_in:jufo-2\|jufo-3`, `is_in_doaj`, `is_core`, `is_retracted` filters all return 200; no predatory or paper-mill field seen (absence not proven) |
+| 391 | `source.type:!repository` on a bioRxiv-only filter | 41 hits drop to 0; bioRxiv is source type `repository` (already stated in query-refinement.md) |
+| 395 | keyless API link with `%20` and parentheses | 200 (notice: shares a free daily budget) |
+| 402 | `https://openalex.org/q?oql=...` fetched by script | 403 (website blocks scripts; link format cannot be tested; the user's pasted URL is the only evidence) |
+| 394 | `meta.x_query.oql` on a filter query | returns canonical OQL text (worked-well confirmed) |
+
+### Skill text read
+
+openalex/SKILL.md (8.9 KB), references/query-refinement.md (8.7 KB), r-workflow.md (8.6 KB) read whole. Repo grep: scheduled-run and state-file patterns exist only in `job-opportunity-watch` (pipeline.md, jw_state.R); no digest guidance in openalex. Patch gate: all three files `rework-or-defer` (10, 5, 8 edits).
+
+### Rework of the openalex quirks content (approved by the user, 2026-12-02)
+
+Design problem: API-behaviour facts were scattered over three files (SKILL.md table, `r-workflow.md` "Known field quirks", `query-refinement.md` bullets), so a wrong fix (the `I()` advice) and a repeat wildcard report went unnoticed. New shape: `references/api-quirks.md` (search fields and wildcards, filters and dates, URLs and links, journal-quality filters); the other files keep recipes and method and point to it.
+
+| Rule (source) | Decision |
+|---|---|
+| search= stemmed; exact field supports boolean and wildcards (r-workflow) | merged into api-quirks |
+| wildcard needs exact field, 400 message, `req_error` trick (r-workflow, query-refinement) | merged; query-refinement keeps a one-line pointer |
+| 2026-10-23 note "400 for unquoted exact+boolean+wildcard not reproduced" | dropped (provenance; the current text states what works) |
+| loose search sorted by citations; one filter per concept; `cites:` plus `type:review`; `title.search` over `fulltext.search` (both files) | merged into api-quirks; the r-workflow friction bullet shortened to a pointer |
+| `oa_fetch()` key option; unkeyed shared budget (r-workflow) | kept in r-workflow |
+| `type`/`is_paratext` coarse | kept (api-quirks pointer to r-workflow section) |
+| saved-search URL building, `+` becomes `%2B`, "wrap in `I()`" (query-refinement) | `+` fact moved to api-quirks; `I()` advice dropped as wrong (live test) |
+| repository exclusion, preprint note (query-refinement) | kept, plus "ask the user" |
+| all other query-refinement method bullets | kept unchanged |
+| SKILL.md: setup-guide section (duplicate of the R-path pointer), two provenance phrases, three wordy sentences | merged or trimmed to make room for the api-quirks pointer, the API-key core rule, and the wildcard row |
+
+Sizes (bytes): SKILL.md 9098 to 9098 (net zero), r-workflow 8774 to 7353, query-refinement 8936 to 9196, new api-quirks 4835. Original copies were in `tmp-examples/oa-orig/`.
+
+Verification: `lint_skills()` (only info: pre-existing missing TOC in fulltext.md), `uvx --from skills-ref agentskills validate openalex` valid; re-ran 383 (default `req_url_query` with spaces returns 200) and the key-in-text check. Not tested: the website `q?oql=` link (blocks scripts), the claim of no paper-mill flag (absence), `check_skill_links()` (no Related-skills change).
+
+### Status
+
+Skill edits made (not yet committed). Dispositions recorded and copied back: fix 382, 383, 385, 392, 393, 395, 400, 401, 402; add-note 391; park 387, 407, 406; no-change 381, 384, 386, 390, 394, 396, 397, 403, 405. Run not archived (no watermark, no move to `processed/`). The rework-log row for the openalex files is due after the commit.

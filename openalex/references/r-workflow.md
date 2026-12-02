@@ -7,7 +7,7 @@
 - [`group_by` for topic clustering](#group_by-for-topic-clustering)
 - [Detecting conference papers / paratext — no reliable signal](#detecting-conference-papers--paratext--no-reliable-signal)
 - [Deduplication](#deduplication)
-- [Known field quirks](#known-field-quirks)
+- [Known field quirks](#known-field-quirks) (pointer to `api-quirks.md`)
 
 Use this path when the MCP tools don't fit — bulk pagination combined with
 local regex/dplyr filtering, a kept/reproducible script, custom joins across
@@ -36,10 +36,7 @@ Friction seen in sessions without the MCP tools (reported twice, one project, no
 - `oa_fetch()` with a `sort` option returned 401 "API key required for cursor paging" although
   `OPENALEX_API_KEY` was set. Set the option explicitly (`options(openalexR.apikey = Sys.getenv("OPENALEX_API_KEY"))`)
   or use the `httr2` route below with `api_key` passed explicitly.
-- A loose `search=` sorted by citations returns mostly irrelevant, highly cited papers. Use one
-  parenthesised boolean `title.search` expression; several `title.search` filters joined by `AND` returned
-  zero rows (boolean `AND`/`OR` belongs inside one filter value). Prefer `title.search` over `fulltext.search`
-  for method names.
+- A loose `search=` sorted by citations returns mostly irrelevant, highly cited papers (see `api-quirks.md`).
 - Keyless calls through a fetch tool hit the shared daily budget (HTTP 429 after the first request), and
   Crossref also rate-limited after a few calls. Use a keyed request or the MCP route, sequential requests only.
 
@@ -162,23 +159,10 @@ Keep the published version (journal/conference `type == "article"`, not
 
 ## Known field quirks
 
-- `search=` is stemmed and does not support wildcards.
-  `title_and_abstract.search.exact` supports full boolean syntax (`AND`/`OR`/
-  `NOT`, parentheses, quoted phrases) plus wildcards (`*`, `?`, minimum 3
-  literal characters before a wildcard, no leading wildcards).
-- Wildcards need an exact (unstemmed) field. `title.search:workflow*` returns HTTP 400; the API's message says so, but httr2 shows
-  only "HTTP 400 Bad Request" by default. To read it, use `req_error(is_error = \(r) FALSE)` and print `resp_body_string(resp)`.
-  Checked live 2026-10-23: `title_and_abstract.search.exact` with parenthesised AND groups and a wildcard, and a wildcard inside
-  quotes, both returned 200; a report of 400 for unquoted exact+boolean+wildcard was not reproduced. Boolean groups with `OR`/`AND`
-  also work in the non-exact `title_and_abstract.search` and `title.search` (no wildcards there).
-- Reported (3 sessions, one user): a loose `search=` sorted by `cited_by_count` returns off-topic highly cited works.
-  Use one `title_and_abstract.search` filter per concept (comma = AND) or a parenthesised boolean inside a single
-  filter value; for follow-ups on a seed paper prefer `cites:<seed>` with `type:review`. `oa_fetch()` may need the
-  key set explicitly as the `openalexR.apikey` option. Unkeyed REST calls through a fetch tool share a daily
-  budget: do not run them in parallel, use the MCP route or a keyed request, and prefer `title.search` over
-  `fulltext.search` for method names.
-- OpenAlex's `type` and `is_paratext` fields are coarse — see conference
-  papers above.
+Search fields, wildcards, filter semantics, dates, URL building and journal-quality filters are in
+[api-quirks.md](api-quirks.md). Two openalexR points: `oa_fetch()` may need the key set explicitly as the
+`openalexR.apikey` option, and unkeyed REST calls through a fetch tool share a daily budget (no parallel calls; use
+the MCP route or a keyed request).
 
 ## Finding use cases among citing works
 

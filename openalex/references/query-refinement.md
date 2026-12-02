@@ -49,20 +49,23 @@ roughly in order of effort:
   name and add the synonyms found (test case: `evals/evals.json`, id 1).
 - **A bare common term can drive a whole noise cluster; test removing each OR term.** In a predator-cue alert, `fear` plus
   generic `cue` matched human fear conditioning and "fear of missing out". Keeping the term but requiring an explicit
-  odour/pheromone term in that branch removed the noise and left human studies with an odour aspect.
-- **Wildcards need the exact field, not a particular quoting.** `title_and_abstract.search.exact:"bank vole*"` returned 200
-  and matched more than the literal phrase (checked live 2026-11-27); a wildcard in the stemmed `title_and_abstract.search`
-  returns HTTP 400. On a 400 use `req_error(is_error = \(r) FALSE)` and print `resp_body_string(resp)` for the real message.
+  odour/pheromone term in that branch removed the noise and left human studies with an odour aspect. The same holds for
+  bare abbreviations: one clinical abbreviation matched about 94,000 records (a thesis word in another language, other
+  fields) against about 2,600 with a topical co-term (`ABBR AND (term1 OR term2)`). Use full phrases, require a co-term
+  for any abbreviation, and show new candidate terms with sample titles before adding them.
+- **Wildcards need the exact field** (`title_and_abstract.search.exact`); details and the 400 message in
+  [api-quirks.md](api-quirks.md).
 - **A niche software-practice question is a weak OpenAlex query.** Such practices live in issue trackers and forums, so
   "no hit" is a limited check, not evidence that something is undocumented or novel; say so.
 - **Excluding data repositories:** group by `primary_location.source.type` then `primary_location.source.id` to find them;
   exclude with `type:!dataset|supplementary-materials|...` and `primary_location.source.id:!S...|S...`. Excluding the whole
-  type `repository` would also drop preprint servers.
+  source type `repository` also drops preprint servers (bioRxiv is one): ask the user whether preprints count as
+  repositories and show both options.
 - **Auditing and editing alerts in R:** `GET /saved-searches` lists them (the filter is in `api_url`); `PATCH
-  /saved-searches/{id}` with `{"url": "<full works URL>"}` changes the filter and keeps the alert. Build the URL string by
-  hand: `httr2::req_url_query()` escapes a literal `+` as `%2B`, so a filter already written with `+` for spaces silently
-  runs a different, wrong query (462 hits instead of 34386 in a test, 2026-11-27). Pass spaces unencoded, wrap the string
-  in `I()`, or build the URL yourself.
+  /saved-searches/{id}` with `{"url": "<full works URL>"}` changes the filter and keeps the alert. Build the URL string
+  by hand and mind the space and `+` encoding rules in [api-quirks.md](api-quirks.md#building-and-sharing-urls).
+- **Journal-quality filters** (national lists, DOAJ, retractions) are a coarse proxy, not a paper-mill flag; see
+  [api-quirks.md](api-quirks.md#journal-quality-filters) and sample what a filter removes before using it.
 - **For a narrow/niche research area, citation-lineage tracking
   (`cites:`/`cited_by:`, or `list_citations`/`oa_snowball()`) can outperform
   keyword search entirely.** When keyword guessing for a specific compound
