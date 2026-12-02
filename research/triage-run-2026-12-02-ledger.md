@@ -1,0 +1,95 @@
+# Triage run 2026-12-02 (issues B, K, M; provisional table for the rest)
+
+Subset chosen by the user from a 53-entry actionable inbox. Other issues (A, C-J, L, N, O) stay provisional: no research row, outcomes capped at park/needs-info.
+
+## Requirements
+
+| # | Requirement | Date |
+|---|---|---|
+| R1 | Triage B (kpms merge), K (CRLF edit failures), M (triage workflow) first: research, patch gate, final table | 2026-12-02 |
+
+## Sources
+
+| Source | Status | Finding |
+|---|---|---|
+| https://keypoint-moseq.readthedocs.io/en/latest/advanced.html | read | `generate_syllable_mapping(results, [[1,3],[4,5]])` and `apply_syllable_mapping`; merged results saved with `save_hdf5` to a new file; docs do NOT say how merged IDs are renumbered, nor mention `label_syllables` or `latent_state` |
+| https://keypoint-moseq.readthedocs.io/en/latest/FAQs.html | read | FAQ says similar syllables can be treated as one and points to the merging section |
+| https://assistant.posit.co/docs/features/hooks/ | read | PostToolUse fires after write/edit (matcher `write\|edit`), payload has `tool_input`, `tool_response`; cannot rewrite tool output, but a hook may run a command (e.g. `sed`) on the file; fail-open; hooks run sequentially; hooks are additive |
+| CRAN | not applicable | no package concerns merging kpms syllables or line endings in the assistant's edit tool |
+| OpenAlex | not applicable | no method claim |
+
+## Research rows per issue
+
+| Issue | Entries | Reproduction | Upstream | Skill text read | Cause |
+|---|---|---|---|---|---|
+| B kpms merge | 144, 150, 152 | not possible (needs kpms and results; no GPU needed but not installed) | functions exist (docs above); renumbering is undocumented upstream | SKILL.md has no claim about merging (no "merge" match); the only mention is one line under "Advanced options" in the workflow reference, so the assistant's "no merge function" statement was its own, from not reaching the reference. Step 6 of SKILL.md (Analyse) never mentions merging | the topic is reachable only via a bullet at the end of a 25 KB reference |
+| K CRLF | 375, 389, 398, 404 | partly reproduced: git status shows many files modified; `git ls-files --eol -m` shows these 31 are i/lf w/lf (not CRLF now), so the symptom is transient; prototype hook below tested on synthetic CRLF files | hooks docs above allow a PostToolUse command hook | github-skill-maintenance SKILL.md and pitfalls.md already say "check before each edit, normalise with sed"; 4 further entries (two skills) show the text does not hold | the rule depends on the assistant remembering a check; failed fix, so the next rung is enforcement |
+| M triage workflow | 362, 363, 366, 367, 368, 369, 371, 379 | 368 reproduced by reading: archive-checklist item 10 (only new/needs-info rows) contradicts item 11 (every entry, one call); 362 reproduced by this run (53 entries); 367 reproduced by this run (the patch gate input was one path per proposed edit, which requires placement first) | not applicable | SKILL.md (12.0 KB, 31 edits, 2 earlier deferrals), triage-method.md (13.8 KB), archive-checklist.md read whole | gates assume a small inbox; steps 3-5 mix decision order (placement vs patch gate) |
+
+## Facts from local tests (hook prototype, scratch dir)
+
+- Prototype `eol-hook-proto.sh` (PostToolUse, tools write|edit): reads `tool_input.file_path` from stdin JSON with sed, converts backslashes to `/`, acts only on `*llm-skills/*` files with extension md, R, sh, py, tsv, yml, yaml, runs `sed -i 's/\r$//'`, exits 0 always.
+- Synthetic test: CRLF file converted to LF for forward-slash, single-backslash and double-backslash (JSON-escaped) path forms; a CRLF file outside an `llm-skills` path was left alone.
+- NOT tested: the real edit-tool payload (field name `file_path` assumed from the tool's parameter name); a real session with the hook configured.
+
+## Open research items
+
+- Verify the real `tool_input` field name by logging one real payload after the hook is registered.
+- Confirm in a kpms install that merged IDs are renumbered (entry 150's claim comes from the reporting session's source reading).
+
+## Log
+
+- 2026-12-02: work copy made (33 files), 53 actionable entries, provisional table shown; user chose B, K, M. Read triage-method.md, archive-checklist.md, github-skill-maintenance pitfalls, kpms SKILL.md/workflow; fetched hooks docs and kpms docs; ran target_scan and patch_gate; prototype hook tested.
+
+## Hook status (K)
+
+- Registered `write|edit` PostToolUse group in the global settings file (backup of the old file in the session scratch dir only). First live check: two edits made right after registering left the edited files CRLF, so the hook did not fire. Likely cause: the edit tool passes a relative `file_path`, and the first script version required `llm-skills/` in the path. Fixed by resolving a relative path against payload `cwd` (documented payload field); tested on synthetic relative and absolute paths. Still open: whether this conversation had the new settings loaded, and the real payload shape.
+- Edits made (K): new `scripts/normalise-eol-hook.sh`; CRLF bullet in `github-skill-maintenance/SKILL.md` replaced (10.9 KB to 11.1 KB, under 12 KB); two lines of `references/pitfalls.md` rewritten.
+
+## Rework inventory (shown to the user before editing, rework.md step 5)
+
+### keypoint-moseq/SKILL.md (13.5 KB, 12 edits, never reworked)
+
+Design problem: SKILL.md repeats detail that references already hold (rules 5, 7-10, version list, Files descriptions), so the one thing missing (a merge pointer at the analysis step) has no room and the 12 KB budget is already broken.
+
+| Block | Decision |
+|---|---|
+| Scope paragraph | keep, trim |
+| "changes fast" paragraph (release list, breaking changes) | move the list to workflow reference "Version changes" (table exists), keep "do not rely on memory, check version and docs" |
+| Where this skill runs | keep (standing rule) |
+| Workflow 1-7 | keep; step 6 gets a merge pointer; its long cross-skill sentence shortened to a pointer |
+| Species and frame-rate checks, What runs where | keep |
+| Rules 1-4, 6, 11, 12 | keep |
+| Rules 5, 7-10 | shorten to one line plus pointer; the single-seed scan sentence moves to the workflow reference kappa section |
+| Files list | merge to shorter descriptions |
+| Watch for bug candidates, Not verified | shorten, keep the pointers |
+| Related skills, Explain, Capture | keep (standing sections) |
+
+Reference side: workflow reference line on merging replaced by a "Merging syllables" bullet (functions, save to a new file, regenerate movies in separate folders, renumbering not documented upstream so check IDs after merging, name syllables after merging, review real-video movies first).
+
+### skill-feedback-triage/SKILL.md steps 3-5 (11.7 KB, 31 edits, 2 deferrals)
+
+Design problem: the gates assume a small inbox and the patch gate comes before placement is decided, so it is run on paths that are not the real edit targets.
+
+| Block | Decision |
+|---|---|
+| Gates 1-4 | keep; gate 4 trimmed where step 4 repeats it |
+| Step 1 | keep; add the large-inbox rule (more than about 20 actionable entries: grouped provisional table capped at park/needs-info, user picks a subset, gates run per subset) |
+| Step 3 | keep; detail sentence on reproducing moves to triage-method |
+| Step 4 | reorder: choose placement first, then patch_gate on the exact files; churn helpers called with a raised tool timeout |
+| Step 5 | keep columns |
+| triage-method threshold row for park | extend: a bug or missing-guidance entry naming a failing link, URL or script is reproduced before it can be parked |
+| archive-checklist items 10 and 11 | merge into one item |
+| Parked: 363, 369, 379 | low confidence or belongs to another skill |
+
+## Edits made and verification (2026-12-02)
+
+| Change | File | Size |
+|---|---|---|
+| B: merge pointer (workflow step 6), merge bullet with renumbering caveat, single-seed note moved to the kappa section, rules 7-10 and Files list shortened, Methods wording (kappa and seed chosen separately) added | keypoint-moseq/SKILL.md, references/keypoint-moseq-workflow.md | 13783 to 12196 bytes (soft budget 12 KB; info only) |
+| K: hook script, settings registration, CRLF bullets shortened | scripts/normalise-eol-hook.sh, github-skill-maintenance/SKILL.md, references/pitfalls.md | 10901 to 10937 bytes |
+| M: large-inbox rule, placement before patch gate, raised tool timeout, link/URL/script reproduction in the park threshold, archive items 10 and 11 merged | skill-feedback-triage/SKILL.md, references/triage-method.md, references/archive-checklist.md | 12008 to 11997 bytes |
+
+Verification: lint_skills() on the three skills (one error fixed: a path to a repo-root script; remaining info: kpms 12.2 KB, two pre-existing provenance phrases, a pre-existing missing TOC in downstream-analysis.md); `uvx --from skills-ref agentskills validate` valid for all three. Not run: check_skill_links() (no Related-skills change), check_versions() (no new version claims), a live test of the merge recipe against an installed kpms.
+
+Dispositions recorded in the work copy and copied back: fix 150, 375, 389, 398, 404, 362, 366, 367, 368, 371; park 144, 152, 363, 369, 379. Run not archived (no watermark, no move to processed/): other issues remain open. Rework-log rows for kpms/SKILL.md and skill-feedback-triage/SKILL.md are due after the commit.

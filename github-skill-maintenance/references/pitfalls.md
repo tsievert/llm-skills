@@ -11,8 +11,8 @@ Contents: YAML description traps, CRLF line endings, links, hooks, naming, front
   `.gitattributes` forces LF in the index (`git ls-files --eol` shows `i/lf w/crlf`). Symptoms: a script
   copied to the cluster fails, and multi-line `edit` calls report "string not found" while single-line ones work.
   - `.gitattributes` forces `eol=lf` only for `.sh`, `.py`, `.md` and `.R`; a new file type needs its own rule first.
-  - Any `edit` or `write` call can reintroduce CRLF, even on an LF file and mid-task. Check
-    `git ls-files --eol <file>` before every edit of a file already touched this session, and run
+  - The repo-root hook `normalise-eol-hook.sh` (PostToolUse on `write|edit`, registered in `settings.json`) strips CR from repo text files after each call. If an edit still reports "string not found", suspect the hook is not registered or not firing and run `sed -i 's/\r$//' <file>` by hand. To confirm, check
+    `git ls-files --eol <file>`, and run
     `git ls-files --eol -o -m --exclude-standard <skill>` before lint and commit.
     Normalise as the last step before the first `lint_skills()` run, then re-check; lint after normalising, not before.
   - Untracked files: `git ls-files --eol` prints nothing, so use `file <path>`. Do not use `grep -c $'\r'`

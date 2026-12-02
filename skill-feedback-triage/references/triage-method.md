@@ -13,7 +13,7 @@ re-checking parked entries. Restructuring a section or file (`rework`): [rework.
 | Reproduced on synthetic data, or error text clearly names a skill claim as wrong | `fix`, even from one report |
 | Same issue in 2 or more projects, not reproduced | `fix` or `add-note`; say "not reproduced" only if it changes how the reader should act |
 | One report, `generality: general`, `confidence` medium or higher, change is a cheap additive note (a bullet or sentence, no behaviour change) | `add-note`, placed in a `references/` file (see "Where a change goes") |
-| One report, `confidence: low`, `generality: unsure`, or the change alters behaviour or adds bulk | `park` (but a `bug` entry naming a script is reproduced first; one quick test, not code reading) |
+| One report, `confidence: low`, `generality: unsure`, or the change alters behaviour or adds bulk | `park` (but a `bug` or `missing-guidance` entry naming a failing script, link or URL is reproduced first: one cheap live test, not code reading) |
 | `generality: likely-user-specific` and no second report | `reject` or `park` |
 | Needs a cluster, GPU or the user's data to check | `needs-info`: give the exact command and ask for the pasted output |
 | `use-case` | not a defect: count per skill, list friction notes, compare with `usage.tsv` and `reminders.tsv` to judge whether capture triggers reliably (loads vs. reminders vs. entries) |
@@ -44,6 +44,14 @@ patches from earlier runs it carries (`git log -p -- <file>`). Results go in the
 - **Rework trigger.** Propose `rework` when a target file has 3 or more edits in the window and at least 2 entries
   point at it, when a recurrence exists, or when the same topic needs a third bullet. At most one or two reworks
   per run, picked by churn; the user decides which.
+
+## Large inbox (more than about 20 actionable entries)
+
+The target scan, research rows and patch gate per issue do not fit in one turn. Group the entries into issues and show
+a **provisional** table: one row per issue, outcomes capped at `park` or `needs-info`, research column "pending",
+no edits proposed as final. Let the user pick a subset (the `AskUser` tool suits this); run the full gates only for
+those issues, show their final table, and leave the rest untouched in the inbox (no dispositions, no watermark)
+for a later run. Keep the provisional rows keyed by `L$key` (file, skill, title).
 
 ## Patch gate (required before the table)
 

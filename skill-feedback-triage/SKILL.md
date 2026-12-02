@@ -7,16 +7,14 @@ description: 'Reads the lessons-learned inbox written by the skill-lessons skill
 
 Runs in the llm-skills repo (the working directory). Input: the inbox and usage log written
 by the `skill-lessons` skill and the repo-root hook script `lessons-hook.sh`. Output: a triage table, then
-approved edits to skills. The project working rules apply (look up current docs online
-before changing skill files or hook config; check CRAN before hand-writing helpers;
-GitHub or R-universe installs need the user's permission).
+approved edits to skills. The working rules in `AGENTS.md` apply (online docs lookup, CRAN check, install permissions).
 
 ## Inputs
 
 | What | Where | Note |
 |---|---|---|
 | Lesson files | `~/.posit/lessons/inbox/*.md` (also on other machines: collect them into one folder) | one file per session, named `<project>_<timestamp>_<session8>.md` |
-| Usage log | `~/.posit/lessons/usage.tsv` | `time, session, project, skill`, written by the hook; append-only, never emptied; a watermark line in `AGENTS.md` marks what earlier runs counted; per-run narrative entries go to `HISTORY.md` |
+| Usage log | `~/.posit/lessons/usage.tsv` | `time, session, project, skill`, hook-written, append-only; a watermark line in `AGENTS.md` marks what earlier runs counted |
 | Format | the `skill-lessons` skill | headings `## <skill>: <title>` then `- field: value` |
 
 Copy the inbox, usage log and dispositions into the git-ignored `.posit/assistant/lessons-work` with bash
@@ -25,9 +23,7 @@ archived: [references/work-copy.md](references/work-copy.md). A leftover copy re
 
 Files from other machines go into the same `inbox` copy (names do not collide).
 
-**Conversation exports.** Read the lesson files first; use an export only to verify a claim
-(recipe:
-[references/conversation-exports.md](references/conversation-exports.md)).
+**Conversation exports.** Read the lesson files first; use an export only to verify a claim ([recipe](references/conversation-exports.md)).
 
 ## Gates (the table is not shown without these)
 
@@ -41,9 +37,7 @@ Files from other machines go into the same `inbox` copy (names do not collide).
    same change. Details: [references/triage-method.md](references/triage-method.md).
 4. **Cause, not symptom.** Before the table, run the target scan (step 3) and place each fix on the fix ladder
    (text, structure, enforcement, remove the cause), stating why a higher rung was or was not chosen. A repeat
-   report of something already fixed is a failed fix, never `already-present`. The patch gate (step 4) decides
-   whether a target gets another patch or a `rework`; the aim is to fix causes, with one-line patches only
-   where that is all a target needs.
+   report of something already fixed is a failed fix, never `already-present`. The patch gate (step 4) decides patch or `rework`.
 
 ## Workflow
 
@@ -63,7 +57,8 @@ Files from other machines go into the same `inbox` copy (names do not collide).
    lesson_dupes(L)         # candidate duplicates (heuristic, check by reading)
    ```
    Set `options(width = 200)` first. Give `L` a numbered key (`L$n <- seq_len(nrow(L))`) once, before `actionable()`,
-   and print every listing in batches (about 17 KB overflows the code tool's output). Report coverage first
+   and print every listing in batches (about 17 KB overflows the code tool's output). Above about 20 actionable
+   entries use the large-inbox rule in [references/triage-method.md](references/triage-method.md). Report coverage first
    (skills never loaded; skills loaded often with no entries: fine, or the reminder fails, unknown). Fix or
    report malformed entries rather than dropping them; `closed` entries stay out of the table. Every run, run
    `parked_recheck(L)` before the table (`likely_stale` flag: [references/triage-method.md](references/triage-method.md));
@@ -77,8 +72,8 @@ Files from other machines go into the same `inbox` copy (names do not collide).
    closures) and read the whole file. Every run also show the top five of `usage_churn_table()`
    (`scripts/churn.R`, ranked by commits since the last rework in `references/rework-log.tsv`).
    Treat every entry as a hypothesis: run the research checklist (same reference) per issue and record it in the
-   ledger ([assets/research-ledger-template.md](assets/research-ledger-template.md)). Reproduce a `bug` entry naming a
-   script with a cheap test before parking or rejecting it. Grep the named skill and `HISTORY.md` for the entry's
+   ledger ([assets/research-ledger-template.md](assets/research-ledger-template.md)). Reproduce a `bug` or `missing-guidance` entry
+   naming a failing script, link or URL with one cheap test before parking or rejecting it. Grep the named skill and `HISTORY.md` for the entry's
    key terms, then read the target section: an already-applied `suggested-change` is `already-present`; an entry
    about a built-in skill with no folder here (for example `quarto-authoring`) is `reject`.
    `new-skill-suggestion` entries have nothing to reproduce: check overlap and scope (`triage-method.md`).
@@ -89,8 +84,9 @@ Files from other machines go into the same `inbox` copy (names do not collide).
    `new-skill` (`create-skill`, after the user approves in step 5), or
    `rework` (restructure a section, file or mechanism in its own change: [references/rework.md](references/rework.md)).
    Evidence thresholds are in the reference.
-   **Patch gate (before the table, required).** Run `patch_gate(<one path per proposed edit>)`
-   (`scripts/churn.R`). Each `rework-or-defer` row needs a `rework` proposal in the table (use
+   **Patch gate (before the table, required).** Decide placement first (SKILL.md or `references/`), then run
+   `patch_gate(<one path per file to be edited>)` (`scripts/churn.R`; call the churn helpers on their own with the code
+   tool's `timeout` raised to about 120000 ms). Each `rework-or-defer` row needs a `rework` proposal in the table (use
    `usage_churn_files(skill)` to scope it) or a stated reason to defer (`rework_defer()` at archive time). A
    target deferred before gets the `rework` first; deferring again is the user's explicit choice (`triage-method.md`).
 5. **Show the triage table and ask.** One row per issue, not per entry, listing its entry numbers
