@@ -12,3 +12,6 @@ date	target	reason
 2026-12-02	skill-lessons/SKILL.md	one-clause pointer to the pitfalls heredoc row not worth a rework; pitfalls.md carries the rule
 2026-12-02	keypoint-moseq/references/common-problems.md	flat table of upstream problems; new items are rows with no overlap or contradiction
 2026-12-02	github-skill-maintenance/references/pitfalls.md	2026-12-02 triage: flat list and decision table; new items are bullets with no overlap or contradiction; rework limit of the run reached
+2026-12-05	deeplabcut-hpc/SKILL.md	2026-12-05 triage: one clause pointing to pitfall-details.md; file reworked 2026-11-23, no contradiction
+2026-12-05	skill-feedback-triage/references/work-copy.md	2026-12-05 triage: rm -rf replaced by mv in a small file; no contradiction or overlap
+2026-12-05	skill-feedback-triage/references/archive-checklist.md	2026-12-05 triage: two checklist lines changed; no contradiction or overlap

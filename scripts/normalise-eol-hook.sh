@@ -10,9 +10,9 @@
 #                    "hooks": [{"type": "command", "command": "bash <repo>/scripts/normalise-eol-hook.sh",
 #                               "timeout": 10}]}]
 #
-# Always exits 0 (fail open) and prints nothing. Only touches files whose path contains
-# "llm-skills/" and whose extension is md, R, sh, py, tsv, yml or yaml (the types
-# .gitattributes forces to LF). Reads tool_input.file_path from the JSON payload on stdin.
+# Always exits 0 (fail open) and prints nothing. Touches sh, sbatch and slurm files in any
+# project, and files whose path contains "llm-skills/" with extension md, R, sh, py, tsv,
+# yml or yaml (the types .gitattributes forces to LF). Reads tool_input.file_path from the JSON payload on stdin.
 
 payload=$(cat 2>/dev/null) || exit 0
 tool=$(printf '%s' "$payload" | sed -n 's/.*"tool_name" *: *"\([^"]*\)".*/\1/p' | head -n1)
@@ -26,6 +26,8 @@ case "$f" in /*|[A-Za-z]:/*) ;; *)
   f="${cwd:-${PA_PROJECT_DIR:-.}}/$f" ;;
 esac
 [ -f "$f" ] || exit 0
+# Shell and batch scripts are never validly CRLF, in any project (cluster scripts)
+case "$f" in *.sh|*.sbatch|*.slurm) sed -i 's/\r$//' "$f" 2>/dev/null; exit 0 ;; esac
 case "$f" in *llm-skills/*) ;; *) exit 0 ;; esac
 case "$f" in *.md|*.R|*.sh|*.py|*.tsv|*.yml|*.yaml) ;; *) exit 0 ;; esac
 sed -i 's/\r$//' "$f" 2>/dev/null

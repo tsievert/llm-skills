@@ -56,6 +56,10 @@ gh api repos/OWNER/REPO/contents/CONTRIBUTING.md --jq .content | base64 -d
 
 Checked 2026-11-26 (see `research/upstream-bug-report-ledger.md`): DeepLabCut has a form template (OS, version, engine, mode, device, description, steps, logs) with blank issues disabled and general questions routed to the image.sc forum; keypoint-MoSeq has no issue template, a CONTRIBUTING.md about pull requests and tests, and Discussions disabled.
 
+## Form templates (YAML issue forms)
+
+`gh issue create` documents `--template` only as starting body text and does not support YAML issue forms (open request cli/cli #5865, checked 2026-12-05), so `--body-file` bypasses the form: no dropdowns, required checkboxes, labels or attachments. Draft per form field instead: the same labels in the form's order, every field filled (placeholder only where truly unknown), no extra sections, required dropdowns and checkboxes stated. Show a field-by-field mapping and let the user paste it into the web form, which keeps the structure. Prefill by URL works only for fields with an `id`. If the user explicitly asks the assistant to file, say that a body-file issue is not a form submission and has no assignee or labels, never write "attached" for a file, and get approval of the final text first.
+
 ## Filing (the user's step)
 
 Give the user the draft as text and the target repository URL. Options they can run themselves: the web form (`https://github.com/OWNER/REPO/issues/new/choose`), or

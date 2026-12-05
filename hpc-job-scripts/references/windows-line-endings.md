@@ -20,7 +20,7 @@ sed -i 's/\r$//' <files>
 chmod +x <scripts>        # restore the executable bit if it was lost
 ```
 
-Files made by the editor's write tool on Windows are CRLF too (check with `file`; alternative fix `sed -i 's/[[:cntrl:]]$//'`). If a multi-line replace in an editing tool reports "string not found" on a Windows-origin script, suspect CRLF, and run `file` after tool edits to catch mixed endings.
+The edit tool turns a whole LF script CRLF on any edit (the write tool keeps LF), and `bash -n` still passes. The repo's `normalise-eol-hook.sh` strips CR from `.sh`, `.sbatch` and `.slurm` files after each edit or write in any project; without the hook, run `file` after every edit (alternative fix `sed -i 's/[[:cntrl:]]$//'`). If a multi-line replace in an editing tool reports "string not found" on a Windows-origin script, suspect CRLF, and run `file` after tool edits to catch mixed endings.
 
 ## Detecting it reliably in Git Bash
 
