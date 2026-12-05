@@ -21,7 +21,7 @@ Have the installed version (release tag or dev build), the exact error text and 
    gh search issues --repo OWNER/REPO "error text" --sort updated
    gh issue view 123 --repo OWNER/REPO --comments
    ```
-   Search the exact message first, then the function or config key, then a looser phrase. Closed does not mean fixed in the user's version: read the closing comment and date.
+   Search the exact message first, then the function or config key, then a looser phrase. `gh` keyword search is fuzzy: judge matches by reading titles, and report "only unrelated results" rather than "similar". Closed does not mean fixed in the user's version: read the closing comment and date.
 2. Pull requests, merged and open:
    ```bash
    gh search prs --repo OWNER/REPO "keyword" --sort updated
@@ -34,7 +34,7 @@ Have the installed version (release tag or dev build), the exact error text and 
    gh api "repos/OWNER/REPO/commits?path=FILE_PATH&per_page=10"
    gh release list --repo OWNER/REPO
    ```
-4. The project's forum or discussion board (the domain skill names it). GitHub Discussions, if enabled: `gh api repos/OWNER/REPO --jq .has_discussions`.
+4. The project forum (the domain skill names it; a Discourse forum has `/search.json?q=` for a polite fetch, untested here) and GitHub Discussions, which neither `gh search` nor the REST issues search covers: `gh api graphql -f query='query{repository(owner:"OWNER",name:"REPO"){discussions{totalCount}}}'`, then `search(type: DISCUSSION)` (count query tested 2026-12-05). Report "no hits found", not "does not exist": a general web search is weak evidence.
 5. Compare dates with the installed version. Note which branch a fix merged into (`gh pr view` shows the base branch).
 
 ## Classifying the result

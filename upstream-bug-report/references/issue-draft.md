@@ -16,7 +16,8 @@ Follow the reprex principles (tidyverse reprex "do's and don'ts"): the smallest,
 2. Replace real data with synthetic or tutorial data. Keep only the properties that matter (shape, dtype, missing values). Set a seed.
 3. Run it in a fresh session or a fresh environment. R: `reprex::reprex(session_info = TRUE)` produces copy-ready output. Python: a single script run with an environment created from the pinned versions.
 4. Confirm the failure reproduces and note the versions on which it does and does not (an older release that works is a strong, cheap clue; `git bisect` only if the user wants it).
-5. If it cannot be reduced, say so; a failing run on the user's data with a precise description is still useful, but the user decides whether the data may be shared.
+5. Platform-bound code (fork versus spawn, OS-specific paths) needs a reproduction on the matching platform: check `wsl` or `docker` exist before promising one, otherwise isolate the failing primitive (for a pickling bug, `pickle.dumps` on the object) and state which part was not reproduced.
+6. If it cannot be reduced, say so; a failing run on the user's data with a precise description is still useful, but the user decides whether the data may be shared.
 
 ## Redaction checklist
 

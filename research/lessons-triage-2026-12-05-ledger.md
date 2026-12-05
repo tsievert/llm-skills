@@ -48,3 +48,17 @@
 | K | fix (526, 527, 530), park (528) | work-copy.md rewritten with mv instead of rm -rf; archive-checklist.md two lines; deferrals recorded |
 
 Checks: lint_skills on the four skills (info only: description length, 2 provenance phrases already in triage SKILL.md), agentskills validate valid for all four. Not run: check_versions, check_skill_links (no Related-skills change).
+
+## Second subset (B, C, G, H, J, L, M), same day
+
+| Issue | Check | Outcome |
+|---|---|---|
+| B | DLC `main` apis/videos.py read: `analyze_videos` has no `track_method`; tracking via `auto_track`, `ctd_tracking`, `n_tracks`, `animal_names`, `identity_only` (280, 284 verified). 286, 288, 300 from entries only (unverified, stated as such). 299: pandas 3 stack semantics, entry had a synthetic test. 281 and 268 already in pitfall-details 13 and pytorch-config-tuning | add-note 280, 284, 286, 288, 299; already-present 268, 281; park 300 |
+| C | benchmark-interpretation.md read: field map, default section and in-training mAP caveat exist | add-note 272, 274, 276 merged into existing sentences; 277 already-present (extended with top-down) |
+| G | 290: user memory already forbids placeholders (rule exists, recurrence not proven); 532 resolved by today's chaining rework | park 165, 290, 298; already-present 532 |
+| H | kpms workflow file 26 KB, deferred; 173 general but would add bulk | park 166, 172, 173 (173: rework of the workflow file first) |
+| J | `gh api graphql` discussions totalCount query run (0 for DLC); forum search.json untested | add-note 304, 306, 307, 308, 325; already-present 305; 328 park; 319 covered earlier |
+| L | query-refinement wildcard bullet merged with predat*; r-workflow write-tool sentence | add-note 536, 539; park 537 (decode claim not reproduced) |
+| M | 164 already in quota-and-disk.md; 323, 327, 331, 531 user-specific or harmless | already-present 164; reject 323, 327, 331, 531 |
+
+Checks: lint_skills (info only), agentskills validate valid for deeplabcut-hpc, upstream-bug-report, openalex. Deferrals recorded for pitfall-details.md and the kpms workflow. Not archived, no watermark.

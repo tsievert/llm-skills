@@ -15,3 +15,5 @@ date	target	reason
 2026-12-05	deeplabcut-hpc/SKILL.md	2026-12-05 triage: one clause pointing to pitfall-details.md; file reworked 2026-11-23, no contradiction
 2026-12-05	skill-feedback-triage/references/work-copy.md	2026-12-05 triage: rm -rf replaced by mv in a small file; no contradiction or overlap
 2026-12-05	skill-feedback-triage/references/archive-checklist.md	2026-12-05 triage: two checklist lines changed; no contradiction or overlap
+2026-12-05	deeplabcut-hpc/references/pitfall-details.md	2026-12-05 triage: flat section list; new bullets in one section, no contradiction
+2026-12-05	keypoint-moseq/references/keypoint-moseq-workflow.md	2026-12-05 triage: 26 KB file; entry 173 parked until its own rework instead of adding bulk

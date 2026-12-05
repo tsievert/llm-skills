@@ -43,7 +43,7 @@ Friction seen in sessions without the MCP tools (reported twice, one project, no
 `openalexR` is **read-only** (GET only). For anything that creates, edits, or
 deletes resources on the user's account — saved searches, alerts
 (`POST`/`PATCH`/`DELETE /saved-searches`) — use `httr2` directly, since
-`openalexR` has no wrapper for these endpoints.
+`openalexR` has no wrapper for these endpoints.  Save the old query URL with the `write` tool in a separate call before a `PATCH`: R file writes outside the project can be blocked and abort the whole code block.
 
 ### Gotcha: author results have flat `h_index` columns, not `summary_stats`
 

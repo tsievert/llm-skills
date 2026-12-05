@@ -43,7 +43,7 @@ roughly in order of effort:
   an `AND behavior*` requirement because bilingual abstracts often repeat the
   English keyword in parentheses. If a wildcarded root is short (under ~6
   characters) or a common letter sequence, compare counts for the wildcard
-  vs. the literal word(s) it's meant to stand in for before trusting it.
+  vs. the literal word(s) it's meant to stand in for before trusting it. `predat*` also matches "predatory" (publishers, pricing, predator-prey maths): list explicit forms (predator, predators, predation) and test branch counts separately; topic or field exclusions remove more noise than the explicit forms.
 - **Taxon names change; list every synonym.** OpenAlex labels the bank vole *Clethrionomys glareolus* on many records while
   older alerts use *Myodes glareolus*, so a `Myodes`-only filter silently misses newer records. Compare counts for each
   name and add the synonyms found (test case: `evals/evals.json`, id 1).
