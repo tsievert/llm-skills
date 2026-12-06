@@ -258,3 +258,17 @@ Check (2026-11-09): do `kpms_headless_fit.py` / `assets/kpms_fit.sbatch` need me
 - Verifies triage entry about jitter having no effect with the parallel GPU sampler (previously parked as unverified). Skill said "fix float precision" in rule 10: removed (not documented since 0.8.6).
 - Defects found: two reference files had newlines lost (heading and bullets joined in hpc-and-troubleshooting.md; items 6-9 joined in keypoint-moseq-workflow.md). Fixed.
 - Not checked: API signatures in the reference against `help()` of 0.8.7 (not installed this session); the all-parameter NaN report (open, one report). Suggested next check: install 0.8.7 on CPU and rerun the smoke test.
+
+## 2026-12-06: 0.8.8 release notes
+
+- Sources: https://github.com/dattalab/keypoint-moseq/releases (read, webfetch summary); PyPI JSON (0.8.8 uploaded 2026-12-06T10:04Z, latest).
+- 0.8.8: requires jax-moseq 0.3.12; fixes float32 fits finding fewer syllables than float64 (jax-moseq 0.3.9: about 10 fewer syllables above 0.5% of frames on one large dataset); code otherwise unchanged from 0.8.7; same-seed draws differ from jax-moseq 0.3.9; `pip install -U jax-moseq` gives the fix without upgrading kpms; jax-moseq 0.3.10 and 0.3.11 fit much more slowly.
+- Skill updated: SKILL.md (intro range, float32 caveat, provenance), workflow version table row and heading/TOC, hpc-and-troubleshooting (jax-moseq requirement, NaN row), tested-and-not-tested log. Scripts and sbatch unchanged (no version pins; grep earlier showed no affected options).
+- Not run locally. Open: smoke test of 0.8.8 + jax-moseq 0.3.12 on CPU; jax-moseq release notes not read directly (only via kpms notes); whether `kpms_headless_fit.py` header should list 0.8.8 as tested (not until run).
+
+Local test 0.8.8 (2026-12-06, Windows, uv 0.12.5 venv Python 3.12, kpms 0.8.8, jax-moseq 0.3.12, jax 0.12.1, numpy 2.5.5, pandas 3.1.2, orjson 3.13.0, CPU, synthetic DLC csv 6 x 1500 frames x 5 bodyparts from a 3-mode random walk; folder `tmp-examples/k088`, deleted afterwards):
+- `kpms_headless_fit.py` fresh (4 AR + 2 full iterations, 6.2 s and 6.8 s) and resume (to 8, "resuming run1 at iteration 6/8"): exit 0, no NaN warning, latent_dim 7.
+- `results.h5`: float32 centroid/heading/latent_state, int32 syllable. `kpms_summarise_results.py` (71 syllables, 262 bouts) and `kpms_results.R` agree: 262 bouts, 426 usage rows, 234 transition rows. `compute_moseq_df` (9000 rows), `compute_stats_df(moseq_df, min_frequency=0, groupby=["name"])` 426 rows (6 x 71), `generate_transition_matrices` (tuple of 4) all ran.
+- Test-script slip, not a kpms issue: `compute_stats_df` signature is `(moseq_df, min_frequency=0.005, groupby=['group','name'])` (no project/model arguments); `generate_transition_matrices(project_dir, model_name, normalize, min_frequency)`.
+- Not run: GPU, the float32 syllable-count fix (large-dataset effect; synthetic CPU data cannot show it), grid movies, calibration, `apply_model`, float64.
+- Checks: `lint_skills("keypoint-moseq")` no errors or warnings (info: SKILL.md 12.3 KB, `downstream-analysis.md` lacks a contents list); `uvx --from skills-ref agentskills validate keypoint-moseq` valid. Closes the open smoke-test item above.

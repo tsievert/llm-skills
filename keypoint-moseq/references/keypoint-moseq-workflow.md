@@ -2,7 +2,7 @@
 
 ## Contents
 
-- [Version changes that matter (0.6.6 to 0.8.6)](#version-changes-that-matter-066-to-086)
+- [Version changes that matter (0.6.6 to 0.8.8)](#version-changes-that-matter-066-to-088)
 - [Pipeline (interactive Python API, as in the tutorial)](#pipeline-interactive-python-api-as-in-the-tutorial)
 - [Output structure](#output-structure)
 - [Config keys that matter](#config-keys-that-matter)
@@ -15,7 +15,7 @@
 
 Source: kpms stable docs (modeling tutorial for notebook version "0.8", FAQs, advanced topics, analysis) re-read 2026-10-29 against 0.8.3, plus runs on 0.6.6, 0.8.0 and (2026-10-29, scripts, CPU) 0.8.3. Re-check against the installed version. Since 0.8.0 the tutorial passes `metadata=metadata` to `init_model` and `**config()` (so `fps`) to `fit_model`, validates videos with `check_videos`, and starts with `kpms.check_installation(notebook_version="0.8")`. `scripts/kpms_headless_fit.py` passes `metadata=` and `fps=` (needs >= 0.8.0). Research record: `research/keypoint-moseq-ledger.md` in the llm-skills repo.
 
-## Version changes that matter (0.6.6 to 0.8.7)
+## Version changes that matter (0.6.6 to 0.8.8)
 
 0.8.5 and 0.8.6 rows come from the release notes (read 2026-11-09). Run locally on 0.8.6 (CPU, synthetic data): headless fit and resume, both result readers (float32/int32 output read fine), `compute_moseq_df`/`compute_stats_df`; the GPU, speed and memory claims are untested here. 0.8.4 rows come from the release notes (read 2026-10-30). Locally run on 0.8.4 (2026-10-30, Windows, uv venv Python 3.12, CPU, synthetic DLC csv, 6 recordings): headless fit and resume, `compute_stats_df` full recording x syllable grid (498 rows = 6 x 83 at `min_frequency=0`), circular heading columns present, `run_kruskal` warning for groups with fewer than 3 values, and a 3 vs 3 non-overlapping test giving an adjusted p of about 0.10 (not 0.0001). Not run: grid movies, `overlay_keypoints_on_video`, `update_hypparams`, `update_config`, `location_aware`.
 
@@ -45,6 +45,7 @@ Source: kpms stable docs (modeling tutorial for notebook version "0.8", FAQs, ad
 | Needs jax-moseq >= 0.3.9; `orjson` is a new required dependency | 0.8.6 | Update the environment together; the 0.8.6 notes say fitting no longer stops on NaNs when a syllable's noise greatly exceeds keypoint noise (#272) |
 | Performance (release notes, kpms test data of 643,911 frames): whole fit 9.6 min instead of 29.4 on a V100, peak GPU memory 0.74 GiB instead of 10.5; GPU pose step runs 5 data segments at a time, with a memory check before fitting that lowers it if needed (a value set with `jax_moseq.utils.set_mixed_map_iters` is kept); persistent JAX compile cache (see the FAQ for its location); `outlier_removal` plots 10 random recordings by default (`plot_recordings`); faster calibration widget, grid movies, trajectory plots, `reindex_syllables_in_checkpoint` (in place), `save_results_as_csv` | 0.8.6 | Upstream numbers, not measured here. The FAQ no longer suggests single precision for out-of-memory errors; GPU memory is about 0.5 GB plus 0.05 MB per 100 frames per the FAQ |
 | 0.8.7: code unchanged from 0.8.6; the JAX compilation cache (added in 0.8.6) now has one folder per compression method (`zstd` or `zlib`), so environments that compress differently stop printing "Error reading persistent compilation cache entry" for each other's entries | 0.8.7 | No API change; old cache files left directly in the cache folder (`~/.cache/keypoint_moseq/jax` on Linux) are unused and can be deleted. Release notes read 2026-11-19, not run locally |
+| 0.8.8: requires jax-moseq >= 0.3.12; fixes float32 fits finding fewer syllables than float64 (with jax-moseq 0.3.9, about 10 fewer syllables above 0.5% of frames on one large dataset); code otherwise unchanged from 0.8.7 | 0.8.8 | Upgrade jax-moseq together with kpms (`pip install -U jax-moseq` alone gives the fix); avoid jax-moseq 0.3.10 and 0.3.11 (much slower fits). Same-seed syllable draws differ from jax-moseq 0.3.9, so 0.8.6/0.8.7 float32 runs do not reproduce, and syllable counts from float32 fits made earlier may be too low. Release notes read 2026-12-06; CPU smoke test on synthetic data passed (fit, resume, both readers, `compute_*`), the syllable-count fix itself was not measured |
 | Recordings loaded from a directory are sorted | 0.6.13 | Noise calibration reproducible across machines |
 
 When updating the latest-version claim, grep the whole skill folder for the old version string first (SKILL.md release range and tested-range line, this table's heading); the table's last row is not always the newest release, so insert by version.
