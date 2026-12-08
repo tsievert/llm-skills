@@ -1631,3 +1631,7 @@ First use of the `rework` gate from `skill-feedback-triage`. The 1103-line, 66-f
 
 - Ten actionable entries (nine on skill-feedback-triage, one on gam-interpretation): 5 fix, 3 park, 2 already-present, 4 note-only entries no-change. Fixes: `patch_gate()` batch trigger (4+ files in a skill) now also needs one substantive edit on the file; staged patch scripts go through `tmp-examples/` and edits with backslash sequences use the edit tool with a grep check; `usage-review.md` states the usage-log copy route and that churn counts include one-line fixes. The gate-1 complaint predated the research-before-table rework and was closed as already-present.
 - Checks: `lint_skills()` no errors, `agentskills validate` valid, `ledger_check()` passed, `patch_gate()` re-run on four reference files (work-copy.md now `patch`). Not verified: the changed trigger on a large real batch.
+
+## 2026-12-08: parked-entry recheck (ledger lessons-triage-2026-12-08i)
+
+- Four read-only subagents classified 115 parked entries against current skill text. Closed 28 (25 already-present, 1 stale, 1 premise gone, 1 fix for the kpms merged-syllable wording); about 18 remain open research candidates, listed in the ledger. A plan (not executed) for one rework of the patch-gate mechanism is in the same ledger. Not verified: subagents read text only and ran no scripts; `parked_recheck`'s stale flag fired for 83 of 115 and is not a usable ranking at this size.
