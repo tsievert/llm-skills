@@ -250,3 +250,33 @@ Inventory (section 11) confirmed by the user. New files: `kpms-version-changes.m
 Checks: every non-empty line of the original workflow file was compared verbatim with the union of the reference files: 7 lines absent, all intended (contents entry, the bodypart gotcha rewritten, downsampling and trimming bullets folded, merge paragraph rewritten, location-aware line made a heading, split item 1 re-pointed). `lint_skills()`: one pre-existing info row (`downstream-analysis.md` has no `## Contents` heading); `agentskills validate` valid; `check_skill_links()` clean; link updates grepped repo-wide. Not checked: `check_skill_clashes()` (no description changed); nothing run on kpms; merge numbering and the grid-movie pointer are source or docs reads.
 
 Dispositions: `fix` for 39, 143, 144, 152, 172, 173; 66 stays parked (hand-off practice). After this, 12 inbox files with no open entry moved to `processed/`; 49 parked entries and this session's own lesson file stay in the inbox.
+
+## 13. Proposal: rework of kpms hpc-and-troubleshooting.md and common-problems.md (2026-12-08, not built)
+
+Tier B (flagged files with deferrals). No parked entry lands here: the only parked kpms entry left (66, hand-off practice) is not about these files. The case rests on size, deferral history and duplication, so it is the user's call whether it is worth doing now.
+
+Gate state (`patch_gate`, read today): `hpc-and-troubleshooting.md` 15.1 KB, 4 edits, one deferral (2026-11-25, "one small addition to a healthy file"), action `rework-first`; `common-problems.md` 12.2 KB, 2 edits, one deferral (2026-12-02, "flat table of upstream problems"), action `patch`. Neither has a logged rework. This would be the fourth rework of the run (limit already lifted by the user earlier). Both files were last touched in 13 commits since 2026-11-01 (mostly triage rows).
+
+Reproduction: read both files in full. Findings:
+1. **A rendering defect.** `common-problems.md` line 51 contains four table rows glued onto one line (`... | local test, kpms 0.8.7 || Trajectory plots ...`), so three rows (`verbose` TypeError, trajectory plots needing every recording, `density_sample`, `project_path` KeyError) do not render as rows. `lint_skills()` has a `lost-newlines` check for headings and list items glued to prose, but it does not catch table rows joined with `||`.
+2. **Duplicated topics across four places.** Jitter and NaNs: `hpc-and-troubleshooting.md` Known problems row, `common-problems.md` NaN row and its "Jitter and NaNs" section, the workflow reference "Preparing the data", `SKILL.md` rule 10. GPU out of memory and multi-GPU: Known problems rows, a `common-problems.md` MemoryError row and a #236 row, the workflow "Advanced options" memory bullet. `apply_model` giving more syllables (#176): one row in each file. Noise calibration: Known problems row and a `common-problems.md` section. Trimming: `common-problems.md` row and workflow "Preparing the data". Bodypart order: `common-problems.md` section, a workflow bullet, `SKILL.md` rule 7.
+3. **Mixed jobs in `hpc-and-troubleshooting.md`.** Install and version findings (about 4.5 KB, includes Windows test findings and login-node JAX messages), job layout and sizing, a symptom table, a performance-versus-memory discussion, a "help close the gap" request to the user, and the upstream search procedure.
+
+Underlying design problem: symptom-to-fix knowledge lives in two tables in two files plus three more places, and each triage round appended a row where it happened to fit, so duplicates drift (for example the NaN advice differs in detail between the two tables) and the table lost its row structure.
+
+Fix ladder: rung 2 (structure) plus rung 3 (a lint check so the glued-row defect cannot recur unseen). Alternative considered: patch the glued row and the duplicates in place (rejected: the duplicates span four files and the next triage round would re-create them; fix is cheap only for the glued row).
+
+### Proposed shape
+
+| File | Content | Size |
+|---|---|---|
+| `install-and-environment.md` (new) | Install, version and Windows findings, login-node JAX messages, GPU child-process note, headless-run behaviour on 0.8.7 | about 5 KB |
+| `hpc-and-troubleshooting.md` | Job layout, sizing, time limit, performance versus memory, "ask the user to report back", search upstream; links to the two problem files | about 7 KB |
+| `fitting-problems.md` (new) | One table for fitting failures: NaNs and jitter, out of memory, multi-GPU, JAX or CUDA install, `MemoryError` wording, compile cache warnings; each topic stated once, other places point here | about 7 KB |
+| `common-problems.md` | Calibration, loading and recording names, `apply_model`, trimming and downsampling, grid and trajectory movies, statistics, the maintainers' checks; the glued rows restored | about 9 KB |
+
+`SKILL.md`: rule 10 and step 3 pointers adjusted, Files list gains two names (target stays under 12 KB: now 11,987 bytes, so any addition needs an equal cut); `kpms-version-changes.md` and the workflow reference lose their duplicates (jitter in "Preparing the data" becomes a pointer; the memory bullet in "Advanced options" stays only if its `set_mixed_map_gpus` notes move to `fitting-problems.md`).
+
+Lint (rung 3): extend `lost-newlines` in `github-skill-maintenance/scripts/lint_skills.R` to flag a table row containing `||` followed by text, with a unit check on the current defect before and after the fix.
+
+Research needed at build time: re-read the upstream FAQ (jitter, out-of-memory, multi-GPU) before merging the duplicate rows, and check whether issues cited as open (#177, #153) have changed state; nothing was fetched for this proposal. Not verified: no kpms run; the proposed sizes are estimates.
