@@ -191,3 +191,54 @@ New text per entry:
 SKILL.md (12.2 KB to about 11 KB): workflow step 4 and 6 shortened to pointers to the two new files; Files list updated; "What runs where" table and the long "Not verified" paragraph trimmed (details already in `tested-and-not-tested.md`). Rules 1 to 12 stay. Other files touched: link updates in `SKILL.md` line 26 ("Advanced options" section name), `hpc-and-troubleshooting.md` line 97 (workflow reference), `downstream-analysis.md` (decision note). `hpc-and-troubleshooting.md` (15 KB, earlier deferrals) is NOT in scope; it could be split in a later rework.
 
 Checks planned: rule inventory table per section before editing, every rule findable by grep afterwards, `lint_skills`, `agentskills validate`, `check_skill_links`, the AST-free grep for old section names across the repo, rework-log row. Not verified so far: nothing run; merged-ID numbering and with-video recipe remain source-read claims.
+
+## 11. kpms rework: limit lifted, research and inventory (2026-12-08, awaiting confirmation)
+
+User decision 2026-12-08: the per-run rework limit is lifted for this rework (third of the run); build it, inventory first.
+
+### Research
+
+| Source | Status | Finding |
+|---|---|---|
+| kpms source `keypoint_moseq/util.py` on `main` (https://raw.githubusercontent.com/dattalab/keypoint-moseq/main/keypoint_moseq/util.py) | read via fetch summary, not the installed 0.8.8 | `generate_syllable_mapping(results, syllable_grouping, runlength=True)` and `apply_syllable_mapping(results, mapping)`. Merged groups are treated as one unit with summed frequency; ALL ids (grouped and ungrouped) are renumbered by frequency rank, not relabelled to the first member. `apply_syllable_mapping` remaps only `syllable`, copies every other field unchanged and raises `KeyError` for a syllable missing from the mapping. Settles the skill's "numbering with real merge groups unverified" claim as source-read on `main` (still not run with real groups on 0.8.8) |
+| kpms docs "Modeling" page (first 90,000 of 116,845 characters) | read | Only call shown: `generate_grid_movies(results, project_dir, model_name, coordinates=coordinates, **config())`; frames come from `video_dir`; parameters are not listed; 2D only; "Merging similar syllables" is listed under Advanced topics and `plot_similarity_dendrogram` shows distances between syllable median trajectories (the page does not say it guides merges). With-video recipe (entry 144): the docs do not document a keypoints-only switch on this page; recipe stays a pointer to the docs and `help(kpms.generate_grid_movies)` on the installed version |
+| kpms docs "Advanced topics" page | read earlier today | merge functions exist; numbering not stated (now answered by source above) |
+| Entry 172 | reasoned | kpms' own mapping raises `KeyError` for an unknown label, so the clipping hazard is specific to a user-built array lookup (`np.take` with clipping); the guard advice applies to user lookups only |
+
+### Inventory: `keypoint-moseq-workflow.md` (31.5 KB) and `SKILL.md` (12.2 KB)
+
+New files: `kpms-version-changes.md`, `fit-selection.md`, `syllable-postprocessing.md`; the core keeps `keypoint-moseq-workflow.md`; test records go to the existing `tested-and-not-tested.md`.
+
+| # | Section: rule | Decision |
+|---|---|---|
+| 1 | Version changes: 26-row table, tested-on notes (0.8.4, 0.8.6), "grep for the old version string" maintenance note | move whole to `kpms-version-changes.md` |
+| 2 | Pipeline: code block 1-6 | keep (core) |
+| 3 | Pipeline findings: name as resume key; `extract_results` overwrite behaviour; placeholder skeleton; resume from `checkpoint.h5` and persisted kappa | keep (core) |
+| 4 | Pipeline findings: 0.8.3 re-run notes (`int()` fix, Styler repr), loader test, "not run on 0.8.3" list | move to `tested-and-not-tested.md` (test record, no rule) |
+| 5 | Pipeline findings: bodypart order gotcha and the script's header check | keep one line plus pointer to `common-problems.md` (duplicates SKILL.md rule 7 and that file) |
+| 6 | Output structure | keep (core) |
+| 7 | Config keys table and the kappa-not-a-config-key note | keep (core) |
+| 8 | Kappa: target about 400 ms, AR versus full kappa, target in frames, fit until stable, automatic scan (rows 1-5) | move to `fit-selection.md` |
+| 9 | Kappa: scan design, reading the results (seed spread, plateau, equal median is not equal structure), checkpoint snapshots and storage | move to `fit-selection.md` |
+| 10 | Preparing data (still periods, odd duration distribution, trimming, jitter) | keep (core); fold the Advanced-options downsampling and trimming bullets in here (duplicate) |
+| 11 | Checking the fit 1-3 (median duration, progress PDF, grid movies) | move to `fit-selection.md` |
+| 12 | Checking the fit 4 (about 20 seeds, EML, SE gaps, tie-break rule fixed in advance, confusion matrix) | move to `fit-selection.md`; NEW: acceptance criterion against the pool spread with an all-pairs agreement baseline (entry 173) |
+| 13 | Applying a fitted model | keep (core) |
+| 14 | Migrating steps 2, 3, 5, 6, 7 (renamed arguments grep, memory knobs, port by intent, AST diff, `num_iters` end index) | keep (core, version-specific) |
+| 15 | Migrating steps 1, 9 (live entry point, unreferenced scripts) | keep as pointers to `orchestrator-operations.md` |
+| 16 | Migrating steps 4, 8 (hard-coded caps, tar of the previous run) | keep (core) |
+| 17 | Advanced: merge bullet and its numbering caveat | move to `syllable-postprocessing.md`; update numbering from the source finding (all ids renumbered by frequency, groups share an id, other fields copied unchanged, `KeyError` for an unmapped label; source-read on `main`, not run on 0.8.8 with real groups) |
+| 18 | Advanced: `location_aware`, memory knobs | `location_aware` line moves to `syllable-postprocessing.md` (the split refers to it); memory bullet replaced by a pointer to the "Known problems" table in `hpc-and-troubleshooting.md` (same knobs stated there) |
+| 19 | Splitting one syllable by velocity (snippet and checks) | move whole to `syllable-postprocessing.md` |
+| 20 | Data requirements (FAQ) | keep (core) |
+| 21 | NEW (entries 152, 172) | merge sanity check (member usage across conditions, real-video grid movies before merging, keep unsure syllables unmerged, `plot_similarity_dendrogram` as an aid, not a verdict); lookup guard: kpms' mapping raises `KeyError`, a user array lookup must check for labels above its largest key; grid movies from real video: pointer to the docs call and `help()` (entry 144, untested) |
+| 22 | NEW (entries 39, 143) | "which export for R" note in `downstream-analysis.md`; ask first for the combine and enrich status JSONs in `fit-selection.md` |
+| S1 | SKILL.md workflow steps 4 and 6 | shorten to pointers to `fit-selection.md` and `syllable-postprocessing.md` |
+| S2 | SKILL.md "What runs where" table | keep rows, shorten (target 0.4 KB saved) or move to `hpc-and-troubleshooting.md` |
+| S3 | SKILL.md "Not verified" paragraph | trim to two sentences (detail already in `tested-and-not-tested.md`) |
+| S4 | SKILL.md rules 1-12, species checks, bug-candidates paragraph, related skills, standing sections | keep |
+| S5 | SKILL.md Files list | update for four references |
+
+Link updates: `SKILL.md` line 26 ("Advanced options" section), line 63, `hpc-and-troubleshooting.md` line 97, `SKILL.md` line 13 ("Version changes" table) and any other mention found by grep for the old section names.
+
+Size plan: core about 10-11 KB, `kpms-version-changes.md` about 9 KB, `fit-selection.md` about 6.5 KB, `syllable-postprocessing.md` about 8 KB; `SKILL.md` to about 11 KB. Not verified: nothing run; merge numbering from source on `main`, not the installed version; the with-video recipe is a pointer only.
