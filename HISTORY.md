@@ -1620,3 +1620,9 @@ First use of the `rework` gate from `skill-feedback-triage`. The 1103-line, 66-f
 
 - Rework of the four references plus a new `group-means-and-random-effects.md`: simulation-argument names now in one table (`recent-developments.md`), one-column 0.12.1 status table (dev-build columns dropped), rules stated once (group comparisons and derivatives in `uncertainty-and-inference.md`, recipes only in `visualisation.md`), single-project recipes with evidence labels moved to the new file, max-t and PCA bootstrap notes moved to `gam-mgcv/references/model-comparison.md`. References about 62 KB to about 52 KB; SKILL.md 9,988 to 9,800 bytes. Ledger: `research/gam-interpretation-rework-ledger.md`.
 - Checks: lint and `agentskills validate` clean for both skills. Not verified: status-table calls were not re-run; unreleased gratia news read only in part.
+
+## 2026-12-08: skill-feedback-triage research-before-table rework
+
+- Triage run h found nine actionable entries and the user pointed out that gate 1 (a research row per issue) combined with the "Ledger timing" rule and the large-inbox "pending" table capped outcomes at park or needs-info, so deeper fixes were never researched. The run stopped before any disposition or watermark change; the nine entries stay in the inbox.
+- Rework (commit 65eee2c): gate 1 is now "research done before the table" with tier A (every issue) and tier B (recurrence, rung 3+, churned target, 2+ reports); the Ledger timing escape hatch is removed; the large-inbox table is a ranking with no outcomes; new `scripts/ledger_check.R` stops when a ledger row is missing, pending, or lacks a tier B check; ledger template gained a Tier line. SKILL.md 12,024 to 12,020 bytes.
+- Checks: `ledger_check()` tested on a synthetic ledger (valid, pending, empty tier B, missing section); `lint_skills()` no errors. Not verified: `agentskills validate`, tier B thresholds on past runs, live use. Next: rerun the nine entries through the new flow.
