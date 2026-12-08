@@ -158,7 +158,7 @@ Load the checkpoint, load and outlier-filter new keypoints, `format_data`, then 
 
 ## Migrating an existing script set
 
-1. Ask which entry point (orchestrator or sbatch chain) is the live one, and derive the file set from what it references; do not assume a module or personal clone on `PYTHONPATH` is current.
+1. Ask which entry point (orchestrator or sbatch chain) is the live one, and derive the file set from what it references; do not assume a module or personal clone on `PYTHONPATH` is current. How to identify the live generation and to reorganise or patch a script folder reversibly: `hpc-job-scripts/references/orchestrator-operations.md`.
 2. Grep the scripts for argument and function names in the version-change table above (renamed arguments are silently ignored).
 3. List manual memory knobs that newer versions replace (for example automatic segmenting in 0.8.x).
 4. Hard-coded caps (file counts, frames) hide why they were chosen: ask the user for logs or JSON summaries of the last runs to recover the real ceiling, and record the GPU model with it.
@@ -166,7 +166,7 @@ Load the checkpoint, load and outlier-filter new keypoints, `format_data`, then 
 6. Find silent renames mechanically: diff function signatures (AST) of the old sdist and the new wheel. Functions with `**kwargs` swallow renamed arguments without error; those without raise `TypeError`. `min_duration` also changed units (frames to seconds). Keep an AST test that old argument names do not appear in ported scripts.
 7. `fit_model(num_iters=N)` is the END iteration index, not an additional count: 300 with `start_iter=50` means 250 more. `fit_pca` caps frames by default (`PCA_fitting_num_frames=1000000`), so a very-large-memory PCA request may be obsolete; check with `seff` after the first run.
 8. Ask for a tar of the previous run without bulk data (config, mask metadata, JSON logs): it answers most design questions before asking the user. Check a ported seeded file-selection step by replaying it and comparing the selected list with the previous run.
-9. A script the orchestrator does not reference may be a missing pipeline step (for example QC or metadata enrichment) rather than legacy: ask about each one that consumes final results. File-reference grep misses scripts launched by computed paths.
+9. A script the orchestrator does not reference may be a missing pipeline step (for example QC or metadata enrichment) rather than legacy: ask about each one that consumes final results (grep limits: `orchestrator-operations.md`, "Judging whether a script is still used").
 
 ## Advanced options (from the docs, none run here)
 

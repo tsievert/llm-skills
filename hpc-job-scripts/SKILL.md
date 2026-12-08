@@ -61,7 +61,8 @@ guess or proceed on assumptions.
   `--kill-on-invalid-dep=yes` so failed upstream jobs do not leave pending jobs forever.
   In a login-node orchestrator, check that each `sbatch` call succeeded before using its
   job ID, and make every stage exit non-zero on failure (`afterok` only sees the exit code).
-  Template and resume pattern: [references/chaining-and-orchestrators.md](references/chaining-and-orchestrators.md)
+  Template and resume pattern: [references/chaining-and-orchestrators.md](references/chaining-and-orchestrators.md);
+  config precedence, reruns, backups and script maintenance: [references/orchestrator-operations.md](references/orchestrator-operations.md)
 - When reusing directives from another job script, check the partition's QOS minimums first (`sacctmgr -P show qos format=Name,MaxTRESPerJob,MinTRES`): a small job on a large-memory partition fails with `QOSMinMemory`. Always run `sbatch --test-only` before submitting.
 - When asking the user for log output, give a `grep` for the program's result markers, not `tail`: the site's end-of-job accounting footer can fill the last lines.
 - Record provenance at start: job ID, host, date, `module list`, Python version,
