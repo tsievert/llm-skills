@@ -26,3 +26,12 @@ date	commit	target
 2026-12-08	9f63591	gam-mgcv/SKILL.md
 2026-12-08	9f63591	gam-mgcv/references/sz-smooths.md
 2026-12-08	9f63591	gam-mgcv/references/sz-k-and-contrasts.md
+2026-12-08	2dbf8bc	gam-mgcv/references/coverage-simulation.md
+2026-12-08	2dbf8bc	gam-mgcv/references/gamlss-and-extra-families.md
+2026-12-08	2dbf8bc	gam-mgcv/references/gamlss2-random-effects.md
+2026-12-08	2dbf8bc	gam-mgcv/references/hgam-and-random-effects.md
+2026-12-08	2dbf8bc	gam-mgcv/references/ncv-and-bam-notes.md
+2026-12-08	2dbf8bc	gam-mgcv/references/smooths-and-families.md
+2026-12-08	2dbf8bc	gam-mgcv/references/resources.md
+2026-12-08	2dbf8bc	gam-mgcv/references/model-comparison.md
+2026-12-08	2dbf8bc	gam-mgcv/references/workflow-and-long-fits.md
