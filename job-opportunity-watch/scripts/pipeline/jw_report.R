@@ -7,6 +7,8 @@ jw_script_dir <- function() getOption("jobwatch.script_dir", file.path("job-oppo
 # default only works when the working directory happens to be the skills repo root.
 jw_load <- function(dir = jw_script_dir()) {
   source(file.path(dir, "jw_contracts.R")); source(file.path(dir, "jw_pipeline.R"))
+  # jw_sources_attention() (the report) uses jw_search_session_token() from jw_links.R, one folder up
+  links <- file.path(dir, "..", "jw_links.R"); if (file.exists(links)) source(links)
   options(jobwatch.script_dir = normalizePath(dir)); invisible(TRUE)
 }
 

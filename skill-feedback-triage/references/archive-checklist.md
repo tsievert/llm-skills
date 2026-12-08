@@ -14,7 +14,7 @@ Work through this checklist in order, in the real inbox (not the copy):
 - [ ] Move `.posit/assistant/lessons-work` to the scratch directory (`mv`, no `rm -rf`) in its own last command, as in `work-copy.md`. Check dispositions with `dispositions_read()`, not `read.delim`.
 - [ ] Record each deferred rework from the patch gate with `rework_defer(target, reason)` (`scripts/churn.R`); an approved rework gets its `rework-log.tsv` row in its own commit instead.
 - [ ] A hand-off note to another conversation lists issues by title (letters and entry numbers shift between runs), with the commands first.
-- [ ] Add a generic-wording Log entry to `HISTORY.md` (counts, outcomes, what was not verified). Commit skill edits, never lesson files; the `AGENTS.md` watermark line and the `HISTORY.md` entry go in the same commit (CRLF-to-LF warnings are harmless).
+- [ ] Add a generic-wording Log entry to `HISTORY.md` (counts, outcomes, what was not verified). Commit skill edits by file name, never lesson files (`git diff --stat --ignore-cr-at-eol` separates real edits from line-ending noise); the `AGENTS.md` watermark line and the `HISTORY.md` entry go in the same commit (CRLF-to-LF warnings are harmless).
 
 ## Partial close-out (a few entries, run not archived)
 

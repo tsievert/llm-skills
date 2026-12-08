@@ -51,7 +51,8 @@ The target scan, research rows and patch gate per issue do not fit in one turn. 
 a **provisional** table: one row per issue, outcomes capped at `park` or `needs-info`, research column "pending",
 no edits proposed as final. Let the user pick a subset (the `AskUser` tool suits this); run the full gates only for
 those issues, show their final table, and leave the rest untouched in the inbox (no dispositions, no watermark)
-for a later run. Keep the provisional rows keyed by `L$key` (file, skill, title).
+for a later run. Keep the provisional rows keyed by `L$key` (file, skill, title). `parked_recheck`, `target_scan` and
+`patch_gate` run only for the chosen subset.
 
 ## Patch gate (required before the table)
 

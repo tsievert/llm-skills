@@ -54,10 +54,10 @@ Files from other machines go into the same `inbox` copy (names do not collide).
    lesson_print(A, from = 1)  # 12 entries per call; repeat with from = 13, 25, ...
    lesson_problems(L)      # malformed entries, unknown skill folders (skips closed and built-in-skill entries)
    lesson_overview(L, U)   # per skill: loads, sessions, projects, entries by type
-   lesson_dupes(L)         # candidate duplicates (heuristic, check by reading)
+   lesson_dupes(A)         # candidate duplicates among actionable entries (heuristic, check by reading)
    ```
    Set `options(width = 200)` first. Give `L` a numbered key (`L$n <- seq_len(nrow(L))`) once, before `actionable()`,
-   and print every listing in batches (about 17 KB overflows the code tool's output). Above about 20 actionable
+   and print listings in batches of at most about 35 rows (about 17 KB overflows the output). Above about 20 actionable
    entries use the large-inbox rule in [references/triage-method.md](references/triage-method.md). Report coverage first
    (skills never loaded; skills loaded often with no entries: fine, or the reminder fails, unknown). Fix or
    report malformed entries rather than dropping them; `closed` entries stay out of the table. Every run, run

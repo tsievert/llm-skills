@@ -4,6 +4,7 @@ library(testthat)
 here <- normalizePath(file.path(dirname(sys.frame(1)$ofile %||% "."), ".."), mustWork = FALSE)
 if (!file.exists(file.path(here, "jw_contracts.R"))) here <- normalizePath(file.path(getwd(), ".."))
 for (f in c("jw_contracts.R", "jw_pipeline.R", "jw_checks.R", "jw_stage_fns.R", "jw_report.R")) source(file.path(here, f))
+jw_load(here)   # also sources ../jw_links.R, which the report needs
 
 TODAY <- as.Date("2026-10-27"); WK <- "2026-W44"
 new_root <- function() { r <- tempfile("jwroot"); dir.create(r); r }

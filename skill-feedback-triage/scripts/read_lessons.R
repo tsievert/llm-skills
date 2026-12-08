@@ -148,7 +148,9 @@ lesson_overview <- function(lessons, usage = NULL) {
 
 # Candidate duplicates: same skill, normalised title distance below `max_dist`.
 # Entries with no skill (an unparsed file; see read_lesson_file) are skipped here, not compared.
-lesson_dupes <- function(lessons, max_dist = 0.35) {
+lesson_dupes <- function(lessons, max_dist = 0.35, skip_types = c("use-case", "worked-well")) {
+  # use-case and worked-well entries repeat by design and would bury real duplicates
+  lessons <- lessons[!lessons$type %in% skip_types, , drop = FALSE]
   out <- list()
   for (s in unique(lessons$skill[!is.na(lessons$skill)])) {
     d <- lessons[lessons$skill == s, , drop = FALSE]
