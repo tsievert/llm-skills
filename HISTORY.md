@@ -1639,3 +1639,7 @@ First use of the `rework` gate from `skill-feedback-triage`. The 1103-line, 66-f
 ## 2026-12-08: skill-feedback-triage patch-gate rework
 
 - Design problem: the gate returned a verdict but not the allowed action, and its rules were split over four places, leaving no exit when a rework was required but the per-run limit was used. New `references/patch-gate.md` holds one decision table; `patch_gate()` returns an `action` column (patch, rework-or-defer, rework-first, limit-reached); `rework.md` says when a compact inventory in the table counts as shown. Absorbs six parked triage-process entries (not yet closed by disposition). Checks: lint clean, validate valid, action column tested on three files. Not verified on a real run.
+
+## 2026-12-08: lessons triage run (9 actionable entries)
+
+- Outcomes: 6 fix, 2 already-present, 1 park, 5 note-only no-change. Text additions: git history queries via bash (`triage-method.md`), large-backlog recheck route and "fixed (partly)" rule (`triage-checks.md`), `fix_eol`/lint before `git add` and no batching of the commit with repo-touching R calls (`archive-checklist.md`). Patch gate: `patch` for both files. Ledger: `research/lessons-triage-2026-12-08j-ledger.md`. Not verified: the new wording was not exercised on a real run; the renormalise question (parked) needs a second report.

@@ -84,6 +84,8 @@ the decision table, deferral records and the per-run rework limit: [patch-gate.m
   `github-skill-maintenance/scripts/lint_skills.R`) and then `lint_skills()`. When an entry's fix text contains
   backslash sequences (such as `\r` or an R lambda `\(`) or is a long multi-line replacement, apply it with the edit
   tool, not `sed` or an R string, and grep that each edit applied before linting (`grep -cU $'\r'` for CRLF).
+- **Run git history queries through bash.** `system2("git", ...)` splits format arguments that contain spaces
+  (`--format=%h %ci %s` fails with "bad revision"); use `bash` instead.
 - **Shared boilerplate has one canonical text** (the "Capture lessons" and "Explain the reasoning" sections);
   change it by script across all skills in one commit, never by editing one copy.
 - **First-hand observations.** A version-specific or cluster-only fact that cannot be reproduced locally gets a

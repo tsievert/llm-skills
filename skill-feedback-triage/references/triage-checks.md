@@ -88,3 +88,7 @@ verdict; the `matched` column lists the terms found in the best file, so read it
 absent for most), so grep two or three distinctive terms first, then read the target section. Give a
 confirmed one `already-present` (or `add-note`/`fix` under the thresholds in `triage-method.md`) or keep it parked.
 Grep misses paraphrased guidance, so read the section for every proposed fix.
+`all_skills = TRUE` is slow on a large parked set (over 100 entries exceeded the 120 s tool timeout): raise the timeout.
+For a backlog that large `likely_stale` flags most entries and cannot rank them; dump the parked entries to
+`tmp-examples/`, give one subagent per skill group the entries and the skill text, and ask for a verdict table
+(fixed, stale, open). A subagent's "fixed (partly)" row is not closed without reading the cited text.
