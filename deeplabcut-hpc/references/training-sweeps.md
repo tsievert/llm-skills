@@ -22,7 +22,7 @@ Source: https://deeplabcut.github.io/DeepLabCut/docs/pytorch/architectures.html.
 | AnimalTokenPose | `animal_tokenpose_base` | Video inference only, cannot be trained in DLC |
 | Detectors (top-down) | `ssdlite`, `fasterrcnn_mobilenet_v3_large_fpn`, `fasterrcnn_resnet50_fpn_v2` | Set with `detector_type` in `create_training_dataset` |
 
-A CPU install of 3.0.2 returned 34 model names and 3 detectors; still print `available_models()` for the installed version. A candidate must match the project type (single- versus multi-animal); do not propose a multi-animal-only model for a single-animal project without checking the docs.
+A CPU install of 3.0.2 returned 34 model names and 3 detectors; still print `available_models()` for the installed version. A candidate must match the project type (single- versus multi-animal); do not propose a multi-animal-only model for a single-animal project without checking the docs. The default detector in 3.0.2 is unconfirmed, and an absent `detector.model.variant` in an export means that default, so set `detector_type` explicitly in sweeps.
 
 ## Orchestrator checks
 

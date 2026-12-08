@@ -30,6 +30,8 @@ A row records, each with a status (done, not applicable with a reason, not possi
 6. The cause behind the symptom: why the skill or assistant allowed it, and what design would stop the whole
    class (see the fix ladder in `triage-method.md`), not only this instance.
 
+A compact one-table ledger is allowed when most items are not applicable; write each row as its check is done, not in one batch afterwards. An upstream claim in an entry must be found and read before it goes into a skill; one not found is recorded as "not found" and kept out.
+
 Split what the sources support from claims with no source; only the supported part can become a fix.
 Research is recorded in the same turn it is done, not summarised afterwards.
 
@@ -80,6 +82,14 @@ persistent gap means the turn limit or wording needs changing (see
 `../skill-lessons/references/hook-setup.md`).
 
 ## Re-checking parked entries
+
+**Expiry (gate 5).** A park lasts 45 days from the first `park` date in the ledger. `parked_age(L, D)` adds
+`age_days` and `due`; list the due entries first, since they must leave the parked state this run. Per due entry:
+grep and read the target for a later fix; look for a newer entry of the same thing (`lesson_dupes`); then choose
+`already-present`, `fix`/`add-note` (if a recurrence appeared), or `reject` with the reason "expired: no second
+report in N days". Mention the rejected count in the table summary so the user can overturn it. A large backlog
+at first use: resolve the oldest 20 per run and say how many remain, instead of skipping the gate. If a
+recurrence comes later it arrives as a new entry and is judged on its own, with the rejected one as context.
 
 Parked entries go stale: later edits often cover them (one run: about a third of 20 were already
 present). `parked_recheck(L)` scores each entry's distinctive words against the named skill's files;

@@ -34,6 +34,7 @@ Lead with what is new since the last run, then deadlines within about 14 days, t
 4. Class A/B items only as one-line rejections or open questions the user might disagree with; near-misses with
    the rule that excluded them and what relaxing it would cost.
 5. Limitations: what was not readable, assumptions, facts versus inference. A baseline week is labelled as such.
+6. Source health: for each `not_found` link run `jw_find_replacement(url)` (a manual call; the scripts do not run it) and list its candidate URLs next to the link as a proposal for the user to accept or reject; list repeat JS-only sources (`ok_js_suspect`, `nav_only`) once under "manual check" instead of repeating them in the decision list.
 
 ## Discovery
 

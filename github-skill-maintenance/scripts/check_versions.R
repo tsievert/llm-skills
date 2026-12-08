@@ -5,6 +5,7 @@
 #   source("github-skill-maintenance/scripts/check_versions.R")
 #   check_versions()                  # data frame, one row per claim
 #   check_versions(offline = TRUE)    # skip CRAN / PyPI lookups
+#   check_versions(only_newer = TRUE) # hide "claim older than" rows outside SKILL.md files
 #
 # A claim is "<name> <version>" or "<name> (v<version>)" where <name> is a CRAN
 # package that is installed locally or written in backticks (looked up in
@@ -21,7 +22,7 @@ py_packages <- c("keypoint-moseq" = "keypoint-moseq", "kpms" = "keypoint-moseq",
                  "movement" = "movement", "deeplabcut" = "deeplabcut",
                  "skills-ref" = "skills-ref")
 
-check_versions <- function(repo = find_repo_root_cv(), offline = FALSE) {
+check_versions <- function(repo = find_repo_root_cv(), offline = FALSE, only_newer = FALSE) {
   files <- list.files(repo, pattern = "\\.(md|R|py|sh|sbatch)$", recursive = TRUE, full.names = TRUE)
   files <- files[!grepl("/(\\.git|\\.Rproj\\.user|\\.venv)/|AGENTS\\.md$", files)]
 
@@ -70,6 +71,12 @@ check_versions <- function(repo = find_repo_root_cv(), offline = FALSE) {
     if (is.na(lt)) return(if (is.na(ins)) "no reference version" else compare_status(cl, ins, "installed"))
     compare_status(cl, lt, "latest")
   }, res$claimed, res$latest, res$installed)
+  # only_newer = TRUE drops the noisy "claim older than ..." rows (tested-with statements) except
+  # those in a skill's main SKILL.md, which should state the current version.
+  if (only_newer) {
+    noisy <- grepl("^claim older than", res$status) & !grepl("(^|/)SKILL\\.md$", res$file)
+    res <- res[!noisy, , drop = FALSE]
+  }
   res[order(res$status == "same", res$file, res$line), ]
 }
 

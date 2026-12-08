@@ -46,7 +46,8 @@ cluster back end that this pattern does not try to reinvent.
 2. **File hand-offs, not conversation memory.** Each stage reads only its declared input file(s)
    and writes only its declared output file(s). A new conversation resuming stage N needs no
    context beyond "read file X, follow stage N's instructions, write file Y" — this is what lets
-   the stage run in a fresh conversation or headless.
+   the stage run in a fresh conversation or headless. Each hand-off lists first the commands to run
+   once a pending job finishes (a FIRST ACTION block), then cleanup, then the next stage's starting point.
 3. **A status function.** One function (e.g. `jw_status()` in the source project) that reports,
    for the current run: which stages are done, which is next, and why a stage is blocked (missing
    input, gate failure, pending items). This is the single thing a user or a new conversation

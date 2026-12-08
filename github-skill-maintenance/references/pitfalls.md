@@ -15,6 +15,7 @@ Contents: YAML description traps, CRLF line endings, links, hooks, naming, front
     `git ls-files --eol <file>`, and run
     `git ls-files --eol -o -m --exclude-standard <skill>` before lint and commit.
     Normalise as the last step before the first `lint_skills()` run, then re-check; lint after normalising, not before.
+  - Hook docs (https://assistant.posit.co/docs/features/hooks/): `PostToolUse` fires after every local tool call, success or failure, and `write|edit` is an exact tool-name list, so `write` overwrites are in scope. Feeding the hook write payloads with an absolute Windows path and with a relative path plus `cwd` removed the CRs in both cases. So a CRLF file left after a write-tool overwrite is not explained by the hook logic: check `settings.json` registration and run `fix_eol()` as a safety net. Not found: the cause of one observed miss (the hook's `file_path` extraction takes the last `"file_path"` in the payload, so a `tool_response` that quotes that key could mislead it; untested).
   - Untracked files: `git ls-files --eol` prints nothing, so use `file <path>`. Do not use `grep -c $'\r'`
     (grep's CRLF autodetection reports 0 on a CRLF file); count CR bytes with `od -c` or `tr -cd '\r' < f | wc -c`.
   - A path-based hook must resolve relative paths against the payload `cwd` (the edit tool passes relative paths). Verify a

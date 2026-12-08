@@ -59,6 +59,12 @@ parked_recheck <- function(lessons, repo = getwd(), min_chars = 6, all_skills = 
   })
   out <- do.call(rbind, out)
   out$likely_stale <- out$share >= flag_share
+  others <- setdiff(basename(dirname(list.files(repo, "^SKILL[.]md$", recursive = TRUE))), ".")
+  out$target_mismatch <- vapply(seq_len(nrow(p)), function(i) {
+    o <- setdiff(others, p$skill[i])
+    any(vapply(o, function(s) grepl(s, p$suggested_change[i], fixed = TRUE), TRUE))
+  }, TRUE)
+  message(sum(out$likely_stale), " of ", nrow(out), " flagged likely_stale; ", sum(out$target_mismatch), " with another skill named in suggested_change")
   out[order(-out$share), ]
 }
 

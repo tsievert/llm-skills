@@ -1,6 +1,6 @@
 ---
 name: skill-feedback-triage
-description: 'Reads the lessons-learned inbox written by the skill-lessons skill (generic entries from real projects), groups and deduplicates them per skill, reproduces and researches each issue, and proposes fixes to the skills in the llm-skills repo. Use when the user asks to process, triage, review or harvest lessons or feedback from skill use, to improve skills from real-world problems, to see which skills are actually used, or to check whether the lessons hook and inbox work. Runs in the llm-skills working directory, never edits skills without approval.'
+description: 'Reads the lessons-learned inbox written by the skill-lessons skill (generic entries from real projects), groups and deduplicates them per skill, reproduces and researches each issue, and proposes fixes to the skills in the llm-skills repo. Use when the user asks to process or triage the lessons inbox, or to review or harvest lessons or feedback from skill use, to improve skills from real-world problems, to see which skills are actually used, or to check whether the lessons hook and inbox work. Runs in the llm-skills working directory, never edits skills without approval.'
 ---
 
 # Triage lessons from real use into skill fixes
@@ -25,7 +25,7 @@ Files from other machines go into the same `inbox` copy (names do not collide).
 
 **Conversation exports.** Read the lesson files first; use an export only to verify a claim ([recipe](references/conversation-exports.md)).
 
-## Gates (the table is not shown without these)
+## Gates (the table is not shown without these; five)
 
 1. **Research done before the table.** Every issue has a finished ledger row (tier A or B plus result, never
    "pending") under `research/`; tier B for recurrences, rung 3+, churned targets or 2+ reports
@@ -38,6 +38,9 @@ Files from other machines go into the same `inbox` copy (names do not collide).
 4. **Cause, not symptom.** Before the table, run the target scan (step 3) and place each fix on the fix ladder
    (text, structure, enforcement, remove the cause), stating why a higher rung was or was not chosen. A repeat
    report of something already fixed is a failed fix, never `already-present`. The patch gate (step 4) decides patch or `rework`.
+5. **Parked entries expire.** `park` is a wait of at most 45 days, not a shelf. Every `due` entry from
+   `parked_age()` gets a final outcome in the table (fix, add-note, already-present, or `reject` as expired);
+   no re-parking. Rules: [triage-checks.md](references/triage-checks.md).
 
 ## Workflow
 
@@ -56,13 +59,12 @@ Files from other machines go into the same `inbox` copy (names do not collide).
    lesson_overview(L, U)   # per skill: loads, sessions, projects, entries by type
    lesson_dupes(A)         # candidate duplicates among actionable entries (heuristic, check by reading)
    ```
-   Set `options(width = 200)` first. Give `L` a numbered key (`L$n <- seq_len(nrow(L))`) once, before `actionable()`,
-   and print listings in batches of at most about 35 rows (about 17 KB overflows the output). Above about 20 actionable
+   Put the load statements in one `executeCode` block (each statement echoes "(no output)") and print in separate calls, with `options(width = 200)` set first. Give `L` a numbered key (`L$n <- seq_len(nrow(L))`) before `actionable()`; print at most about 35 rows per call. Above about 20 actionable
    entries use the large-inbox rule in [references/triage-method.md](references/triage-method.md). Report coverage first
-   (skills never loaded; skills loaded often with no entries: fine, or the reminder fails, unknown). Fix or
+   (skills never loaded; loaded often with no entries). Fix or
    report malformed entries rather than dropping them; `closed` entries stay out of the table. Every run, run
    `parked_recheck(L)` before the table (`likely_stale` flag: [references/triage-checks.md](references/triage-checks.md));
-   survivors stay parked until a new report of the same thing.
+   then `L <- parked_age(L, D)`: every `due` entry (parked 45+ days) is resolved in this run (gate 5).
 2. **Group.** Merge duplicates into one issue and count independent projects and sessions
    per issue. Keep `generality: likely-user-specific` entries out of skill edits unless a
    second project shows the same thing. Read later entries of the same session for a resolution that
@@ -80,7 +82,7 @@ Files from other machines go into the same `inbox` copy (names do not collide).
 4. **Decide per issue.** Outcomes: `fix` (skill text, script or reference changes),
    `add-note` (caveat or "verified on" line), `needs-info` (ask the user to rerun a
    command and paste the output), `reject` (user-specific, or the skill was right), `park`
-   (one low-confidence report; leave it in the inbox so evidence can accumulate),
+   (one low-confidence report; stays in the inbox up to 45 days, see gate 5),
    `new-skill` (`create-skill`, after the user approves in step 5), or
    `rework` (restructure a section, file or mechanism in its own change: [references/rework.md](references/rework.md)).
    Thresholds: `triage-method.md`.
@@ -94,14 +96,13 @@ Files from other machines go into the same `inbox` copy (names do not collide).
    (projects), research (tier, result), proposed outcome and change, fix-ladder rung,
    alternative considered (one broader option and why not), patch-gate verdict, target file and
    size after the change. Wait for the user's choice
-   (the `AskUser` tool suits batches) before editing any skill. If the run is postponed, save the proposed outcomes
-   keyed by `L$key` (file, skill, title), not by entry number (numbers shift when files are added), and leave
-   dispositions and the watermark untouched.
+   before editing any skill. If the run is postponed, save the proposed outcomes
+   keyed by `L$key` (file, skill, title), not by entry number, and leave dispositions and the watermark untouched.
 6. **Edit, then verify.** After approval, change the skills under the placement and size gates (for a `new-skill` outcome, load
    `create-skill` and build the new skill folder, including the standing sections this repo
    requires: subagent-delegation note where it fits, "Related skills", "Explain the
    reasoning", "Capture lessons"), then load and follow `github-skill-maintenance`
-   (`lint_skills()`, `uvx --from skills-ref agentskills validate <dir>` (the bare `skills-ref` command is not on PATH), `check_versions()` when versions are named,
+   (`lint_skills()`, `uvx --from skills-ref agentskills validate <dir>` (bare `skills-ref` is not on PATH) , `check_versions()` when versions are named,
    `check_skill_clashes()` and `check_skill_links()` for a new skill), run any changed
    script or snippet, and state what was and was not tested. Do not call anything ready
    while errors remain.
@@ -117,15 +118,13 @@ move the watermark or write dispositions. Follow [references/usage-review.md](re
 ## What the data can and cannot say
 
 Entries are written by an assistant that may misjudge what generalises, and a quiet inbox
-does not mean a skill works: sessions without a reminder, uncaptured user corrections and
-unreported silent errors leave no trace. The usage log is the reliable part. With few
+does not mean a skill works: uncaptured corrections and silent errors leave no trace. The usage log is the reliable part. With few
 projects, one report is an anecdote; say so rather than generalising.
 
 ## Privacy
 
-Entries should already be generic. If one still contains identifiers, paths or data
-values, do not copy it into skills, `AGENTS.md`, commits or search queries; reword it
-generically and tell the user the entry slipped through.
+If an entry still contains identifiers, paths or data values, do not copy it into skills,
+`AGENTS.md`, commits or search queries; reword it and tell the user.
 
 ## Related skills
 

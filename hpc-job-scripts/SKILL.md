@@ -65,6 +65,7 @@ guess or proceed on assumptions.
   config precedence, reruns, backups and script maintenance: [references/orchestrator-operations.md](references/orchestrator-operations.md)
 - When reusing directives from another job script, check the partition's QOS minimums first (`sacctmgr -P show qos format=Name,MaxTRESPerJob,MinTRES`): a small job on a large-memory partition fails with `QOSMinMemory`. Always run `sbatch --test-only` before submitting.
 - When asking the user for log output, give a `grep` for the program's result markers, not `tail`: the site's end-of-job accounting footer can fill the last lines.
+- Diagnostic blocks that use media or conda-installed tools (`ffprobe`, `ffmpeg`, `python`) must include `conda activate <env>` or `module load`, because login nodes often lack them.
 - Record provenance at start: job ID, host, date, `module list`, Python version,
   git commit, and the exact command/config.
 

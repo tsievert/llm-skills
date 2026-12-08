@@ -2,6 +2,7 @@
 
 ## Contents
 - Race conditions in arrays and parallel jobs
+- Manifest-driven sampler, then array
 - Node-local scratch: stage in, work, sync out
 - Periodic sync so cancelled jobs keep their progress
 - Checks against the cluster docs
@@ -56,6 +57,10 @@ OUT="results/task_${SLURM_ARRAY_TASK_ID}.csv"
 python run.py --task "$SLURM_ARRAY_TASK_ID" --out "$OUT.tmp"
 mv "$OUT.tmp" "$OUT"          # atomic within one filesystem
 ```
+
+## Manifest-driven sampler, then array
+
+When a CPU stage produces many items that a later array consumes (for example short clips cut from long videos), write them to shared storage, not node-local or temp space, because other nodes' tasks must read them. The sampler also writes a CSV manifest (one row per item: id, path, parameters), and the array has one task per row (`--array=1-N%20`, `sed -n "$((SLURM_ARRAY_TASK_ID+1))p"` or a script that reads that row) with per-task output names; chain it with `--dependency=afterok:<sampler_jobid>`. Cut lengths from stream copy depend on keyframe spacing, so take N and durations from the manifest, not from the request.
 
 ## Node-local scratch: stage in, work, sync out
 

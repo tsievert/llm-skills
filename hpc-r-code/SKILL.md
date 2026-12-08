@@ -73,7 +73,11 @@ output. Do not guess or proceed on assumptions.
 - Forked workers (`mclapply`, `%dopar%` with doMC) multiply memory use; budget `--mem`
   for the parent plus workers and measure `MaxRSS`. `mclapply` does not fork on Windows.
 - Parallel efficiency often drops with more cores (one published test: 12 cores gave
-  3.2x). Run a short scaling test before requesting many CPUs.
+  3.2x). Run a short scaling test before requesting many CPUs. Threaded `bam(nthreads = n)` on
+  shared multi-socket nodes can run several times slower when the allocated cores are scattered
+  across sockets: ask the user for `scontrol show job -d <jobid>` (CPU_IDs) of slow tasks,
+  benchmark 1, 4 and 8 threads on the real data size, resubmit only the slow array tasks, and
+  use the task's real job id (not the array id) with `sstat`.
 - For many independent tasks prefer a job array with one task per index, or
   `targets`/`future.batchtools` below, over one huge multi-node R process.
 

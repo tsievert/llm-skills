@@ -6,6 +6,7 @@ Evidence labels: "Reproduced" items were re-run on synthetic data (date given); 
 
 - Comparing models
 - Dependent data: leave-whole-groups-out CV
+- Baseline (pre-treatment) covariates
 - After a package upgrade
 - Bootstrap simultaneous (max-t) bands
 
@@ -28,6 +29,12 @@ Decide by leave-whole-groups-out CV:
 
 Centring a smooth covariate is a no-op (identical fit); centring a linear covariate only moves the intercept, so neither changes the comparison.
 
+## Baseline (pre-treatment) covariates
+
+- Enter the baseline measurement of the outcome as a covariate (on the link scale, so the log for a log link), not as a change score or ratio; `s(time, by = baseline)` lets its effect vary over time.
+- A single-session baseline is noisy: average repeated baselines per unit or shrink them, and for a curve-valued baseline use summed matrix `by` terms or a few principal-component scores.
+- Adjust only contrasts of factors assigned after baseline; standardise predictions over the observed baselines for group means, and compare variants by leave-whole-groups-out CV (above).
+
 ## After a package upgrade
 
 Re-run a saved anchor script and record `packageVersion()` in saved results. Fixed-family fREML fits are the stable anchor. Extended families (`tw`, `twlss`) and NCV are the paths changelogs usually touch.
@@ -40,4 +47,4 @@ Re-run a saved anchor script and record `packageVersion()` in saved results. Fix
 - Studentised (bootstrap-t) bands from a nested bootstrap need a stable inner SD. With few inner draws K the inner SD is noisy, which inflates the simultaneous critical value (heuristic benchmark: compare it with a t quantile on K - 1 df; reported twice in one project, 25 inner draws gave 1.5 to 3 times the plain max-t value, not checked upstream). Before interpreting a large studentised critical value, raise inner K once to see whether it falls. Report the percentile max-t and studentised bands side by side, label the studentised one a sensitivity for thin cells, and do not read a nested coverage check as proof of miscalibration.
 - Standardised values near the start of a cumulative curve have tiny SDs, so spurious large values can inflate the critical value, and an SD floor can make flags vanish at early times while another contrast becomes flagged because the critical value fell (flags move in both directions; reported, low confidence). Show the headline and the floored (or grid-restricted, for example a minimum number of contributing units) versions side by side with critical values, define the floor or restriction before looking at the contrast, and do not word borderline contrasts until B is large.
 - Near a max-t threshold, report the Monte Carlo SE of the critical value and each flag's margin in SE units (a flag exceeding it by 0.3% with family-wise p about 0.048 is borderline). If two resampling analyses disagree on a global max-t p although pointwise estimates agree, compare null SDs per time and leave-one-unit-out estimates, and check cumulative outcomes for ties at zero at early times before choosing a story.
-- Omnibus bootstrap statistics on a PCA reduction can depend on the retained-variance threshold (one case: p about 0.4 at 99% and about 0.01 at 99.9%). Pre-declare the threshold, report the number of components, and add a sup-type statistic without PCA as a check.
+- Omnibus bootstrap statistics on a PCA reduction can depend on the retained-variance threshold (one case: p about 0.4 at 99% and about 0.01 at 99.9%). Pre-declare the threshold, report the number of components, and add a sup-type statistic without PCA as a check. For n replicates << p grid points, a dense SVD (for example 1000 x 2000) takes minutes; eigendecompose the n x n Gram matrix instead, or use a truncated SVD (`irlba`).

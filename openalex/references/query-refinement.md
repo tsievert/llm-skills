@@ -61,7 +61,7 @@ roughly in order of effort:
   exclude with `type:!dataset|supplementary-materials|...` and `primary_location.source.id:!S...|S...`. Excluding the whole
   source type `repository` also drops preprint servers (bioRxiv is one): ask the user whether preprints count as
   repositories and show both options.
-- **Auditing and editing alerts in R:** `GET /saved-searches` lists them (the filter is in `api_url`); `PATCH
+- **Auditing and editing alerts in R:** `GET /saved-searches` lists them (the filter is in `api_url`, URL-encoded with `+` for spaces: to reuse it, `gsub("+", " ", x, fixed = TRUE)` first, then `URLdecode()`); `PATCH
   /saved-searches/{id}` with `{"url": "<full works URL>"}` changes the filter and keeps the alert. Build the URL string
   by hand and mind the space and `+` encoding rules in [api-quirks.md](api-quirks.md#building-and-sharing-urls).
 - **Journal-quality filters** (national lists, DOAJ, retractions) are a coarse proxy, not a paper-mill flag; see

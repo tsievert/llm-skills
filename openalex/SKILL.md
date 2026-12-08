@@ -55,6 +55,7 @@ joins across multiple fetches).
   actual use (batch ID lookup, pagination, fields `oa_fetch()` silently
   drops, conference-paper/paratext detection, etc.).
 - See [references/api-quirks.md](references/api-quirks.md) (wildcards, filter semantics, dates, URLs) before hand-building a filter.
+- For an unattended script that posts new results on a schedule, see [references/scheduled-digest.md](references/scheduled-digest.md).
 
 ## Core rules (both paths)
 

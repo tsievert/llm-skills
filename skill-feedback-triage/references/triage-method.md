@@ -13,9 +13,9 @@ re-checks: [triage-checks.md](triage-checks.md). Restructuring a section or file
 | Reproduced on synthetic data, or error text clearly names a skill claim as wrong | `fix`, even from one report |
 | Same issue in 2 or more projects, not reproduced | `fix` or `add-note`; say "not reproduced" only if it changes how the reader should act |
 | One report, `generality: general`, `confidence` medium or higher, change is a cheap additive note (a bullet or sentence, no behaviour change) | `add-note`, placed in a `references/` file (see "Where a change goes") |
-| One report, `confidence: low`, `generality: unsure`, or the change alters behaviour or adds bulk | `park` (but a `bug` or `missing-guidance` entry naming a failing script, link or URL is reproduced first: one cheap live test, not code reading) |
+| One report, `confidence: low`, `generality: unsure`, or the change alters behaviour or adds bulk | `park` for at most 45 days, then resolved (gate 5) (but a `bug` or `missing-guidance` entry naming a failing script, link or URL is reproduced first: one cheap live test, not code reading) |
 | `generality: likely-user-specific` and no second report | `reject` or `park` |
-| Needs a cluster, GPU or the user's data to check | `needs-info`: give the exact command and ask for the pasted output |
+| Needs a cluster, GPU or the user's data to check | `needs-info`: give the exact command and ask for the pasted output; state which environment to activate first, and run GPU tools on a GPU node via `srun`, not the login node |
 | `use-case` | not a defect: count per skill, list friction notes, compare with `usage.tsv` and `reminders.tsv` to judge whether capture triggers reliably (loads vs. reminders vs. entries) |
 | `worked-well` | note in the skill's "tested" statement only if it adds real-data evidence |
 
@@ -38,7 +38,7 @@ patches from earlier runs it carries (`git log -p -- <file>`). Results go in the
   is evidence that the earlier fix failed, so it is not `already-present`. Find why it failed (text not seen,
   wrong place, rule too weak, no enforcement) and move up the fix ladder. The title match is a screen: read
   both entries. Record the outcome as `fix`. An entry filed on the day of the fix is a failed fix only if its
-  session started after the fix commit (`git log -S"<phrase>"` gives the time); otherwise the session saw the old text. If the fix is still uncommitted (`git status`), compare the entry file time with the edited file's modification time instead.
+  session started after the fix commit (`git log -S"<phrase>"` gives the time); otherwise the session saw the old text. For a not-loaded recurrence, check `reminders.tsv` and `usage.tsv` for that session and test the `prompt_signals` regex on the prompt before parking. If the fix is still uncommitted (`git status`), compare the entry file time with the edited file's modification time instead.
 - **Same failure class on several sites** (several entries, different sites or inputs): propose a code-level
   fix keyed by failure class (a ladder in the script) before any per-site documentation note.
 - **Rework trigger.** Propose `rework` when a target file has 3 or more edits in the window and at least 2 entries
@@ -53,7 +53,7 @@ outcomes. Let the user pick a subset (the `AskUser` tool suits this); run the fu
 `ledger_check()` and the gates for those issues, show their **final table and get approval before any edit** (a
 patch-gate result alone is not the table), and leave the rest untouched in the inbox (no dispositions, no watermark)
 for a later run. Key the ranking rows by `L$key` (file, skill, title). `parked_recheck`, `target_scan` and
-`patch_gate` run only for the chosen subset.
+`patch_gate` run only for the chosen subset. Before building the table, batch-grep all entry key terms against the named skills in one pass.
 
 ## Patch gate
 
@@ -77,7 +77,7 @@ the decision table, deferral records and the per-run rework limit: [patch-gate.m
   what the change adds; if it is still over after one round of moving text out, propose a `rework` of that file
   instead of trimming again.
 - **Ledger timing.** Ledger rows are written in the same turn as the research, before the table; the table never
-  shows "pending". A real reproduction goes in its own row.
+  shows "pending". Every issue of a provisional grouped table, open ones too, goes into the ledger by letter, short name and entry titles (not numbers). A real reproduction goes in its own row.
 - **Malformed entry files.** Correct the `type` (or other field) in the work copy and in the original under
   `~/.posit/lessons/inbox/` with bash, before archiving, so the archived file is valid; state it in the table.
 - **Normalise line endings before linting.** After edit-tool or `sed` changes, run `fix_eol()` (from

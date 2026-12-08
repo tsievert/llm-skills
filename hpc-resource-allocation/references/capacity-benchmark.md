@@ -15,4 +15,5 @@ Use when the goal is the largest input per job (for example frames per GPU fit),
 - **Record context per attempt.** GPU model and partition (see `hpc-gpu-jobs`); the ceiling does not transfer to another partition.
 - **Feed the result back** as a generated limits file that the orchestrator reads, and that the job scripts re-read or receive by `--export` (see `hpc-job-scripts`, chaining reference).
 - **Ablating settings.** When a bundle of old settings passes and the default fails, run the bundle first, then one single-setting arm per job; this found the one needed setting in one round.
+- **Scaling an array far beyond the sizing run.** Sizes measured one fit at a time may not hold under concurrency on a shared partition (contention, starts in waves), so add time headroom and re-measure `Elapsed` from the first finished tasks before trusting the limit.
 - Ask for the cluster facts (QOS limits, `sinfo` GRES, input sizes) in one batch of questions plus read-only commands before designing the ladder.

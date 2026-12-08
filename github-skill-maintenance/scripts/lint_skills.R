@@ -4,6 +4,7 @@
 #   source("github-skill-maintenance/scripts/lint_skills.R")
 #   lint_skills()                      # all skills, returns a data frame of findings
 #   lint_skills(skills = "gam-mgcv")   # one skill
+#   section_variants("Capture lessons")  # distinct texts of a shared section, with skill lists
 #
 # Requires: yaml (CRAN). Optional: bash on PATH for `bash -n` syntax checks.
 # Levels: "error" = breaks the spec or a standing rule, "warn" = likely problem,
@@ -67,6 +68,37 @@ split_frontmatter <- function(lines) {
   if (is.na(end)) return(NULL)
   list(yaml = paste(lines[2:(end - 1)], collapse = "\n"),
        body = lines[(end + 1):length(lines)], body_start = end + 1)
+}
+
+# List the distinct variants of a shared section across skills, e.g.
+#   section_variants("Capture lessons")   # heading text is matched as a regex after the #'s
+# Returns a data frame with one row per distinct section text: `n`, `skills` (comma-separated) and
+# `text`. A skill without the section is one row with text NA_character_ (not NA, which is
+# logical and breaks vapply(..., character(1))).
+section_variants <- function(heading, repo = find_repo_root()) {
+  files <- Sys.glob(file.path(repo, "*", "SKILL.md"))
+  get_section <- function(f) {
+    fm <- split_frontmatter(readLines(f, warn = FALSE, encoding = "UTF-8"))
+    if (is.null(fm)) return(NA_character_)
+    h <- grep(paste0("^#+\\s*", heading), fm$body)
+    if (!length(h)) return(NA_character_)
+    level <- attr(regexpr("^#+", fm$body[h[1]]), "match.length")
+    nxt <- grep("^#+\\s", fm$body)
+    nxt <- nxt[nxt > h[1] & vapply(nxt, function(i)
+      attr(regexpr("^#+", fm$body[i]), "match.length") <= level, logical(1))]
+    end <- if (length(nxt)) nxt[1] - 1 else length(fm$body)
+    trimws(paste(fm$body[(h[1] + 1):end], collapse = "\n"))
+  }
+  skills <- basename(dirname(files))
+  txt <- vapply(files, get_section, character(1), USE.NAMES = FALSE)
+  key <- ifelse(is.na(txt), "<missing>", txt)
+  grp <- split(seq_along(skills), key)
+  out <- data.frame(
+    n = lengths(grp),
+    skills = vapply(grp, function(i) paste(skills[i], collapse = ", "), character(1)),
+    text = vapply(grp, function(i) txt[i[1]], character(1)),
+    stringsAsFactors = FALSE, row.names = NULL)
+  out[order(-out$n), ]
 }
 
 # Top-level `name <- function(...)` definitions in an R script that share a name with an export

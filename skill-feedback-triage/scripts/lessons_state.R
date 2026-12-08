@@ -70,12 +70,32 @@ lesson_status <- function(lessons, dispositions) {
   lessons
 }
 
+# Parked entries must not wait forever. Adds `parked_since` (date of the `park` row), `age_days` and
+# `due` (age >= max_days) for parked entries; NA/FALSE otherwise. A due entry must get a final outcome
+# in this run: fix / add-note / already-present after a fresh check, or `reject` ("expired: no second
+# report in <n> days"). Re-parking is not an option, so a park is a time-boxed wait, not a shelf.
+# Entries parked before the ledger date existed (blank date) count as due.
+parked_age <- function(lessons, dispositions, max_days = 45, today = Sys.Date()) {
+  i <- match(lessons$key, dispositions$key)
+  d <- as.Date(ifelse(lessons$status == "parked", dispositions$date[i], NA))
+  # Older ledgers had park dates reset by re-parking: the clock starts at the earlier of park date and lesson date
+  ld <- suppressWarnings(as.Date(substr(lessons$date, 1, 10)))
+  d <- as.Date(ifelse(!is.na(d) & !is.na(ld), pmin(d, ld), d), origin = "1970-01-01")
+  lessons$parked_since <- d
+  lessons$age_days <- as.numeric(today - d)
+  lessons$due <- lessons$status == "parked" & (is.na(d) | lessons$age_days >= max_days)
+  lessons
+}
+
 # Appends or updates rows; `lessons` is any subset of read_lessons() output.
 dispositions_add <- function(lessons, disposition, file, date = format(Sys.Date()), quiet = FALSE) {
   stopifnot(length(disposition) %in% c(1L, nrow(lessons)), all(disposition %in% dispositions_allowed))
   new <- data.frame(key = lesson_key(lessons), disposition = disposition, date = date,
                     stringsAsFactors = FALSE)
   old <- dispositions_read(file)
+  # Re-parking keeps the original park date, so the expiry clock in parked_age() cannot be reset
+  rp <- new$disposition == "park" & new$key %in% old$key[old$disposition == "park"]
+  new$date[rp] <- old$date[match(new$key[rp], old$key)]
   # A key already in the ledger is replaced, so the ledger can grow by fewer rows than entries given
   if (!quiet) message("dispositions: ", sum(!new$key %in% old$key), " added, ", sum(new$key %in% old$key), " updated")
   old <- old[!old$key %in% new$key, , drop = FALSE]

@@ -59,7 +59,7 @@
 # strong, low-ambiguity signal (do not add either speculatively to every skill -- see ledger
 # section 6.5, step 1, and the live false-positive class found 2026-10-28, ledger section 9.1:
 # a skill-authoring conversation that merely *discusses* another skill's signal text as prose
-# can trip the same match as a real occurrence. No mitigation for that class is built yet.
+# can trip the same match as a real occurrence. Reads and greps of files under this repo's own skill folders are skipped; other cases are not mitigated.
 #
 # Always exits 0 (fail open). Local state only: ~/.posit/skill-triggers/state/ (shared
 # directory with skill-trigger-hook.sh, disjoint filenames: *.loaded.* / *.nudged.* here vs
@@ -162,6 +162,21 @@ case "$event" in
     fi
     # Only read/grep/bash results can reveal file content worth matching.
     case "$tool" in read|grep|bash) ;; *) exit 0 ;; esac
+    # Content read from this repo's own skill folders is rework material, not a task in that
+    # skill's domain: skip it. Compares lower-cased paths with backslashes and a Git Bash
+    # "/c/" drive prefix normalised; any failure to extract a path just means "not skipped".
+    if [ "$tool" = "read" ] || [ "$tool" = "grep" ]; then
+      tpath=$(jstr file_path); [ -n "$tpath" ] || tpath=$(jstr path)
+      if [ -n "$tpath" ]; then
+        norm() { printf '%s' "$1" | tr 'A-Z\\' 'a-z/' | sed 's#//*#/#g; s#^/\([a-z]\)/#\1:/#'; }
+        case "$tpath" in /*|[A-Za-z]:*|\\*) ;; *) tpath="$(jstr cwd)/$tpath" ;; esac
+        np=$(norm "$tpath"); nr=$(norm "$REPO_DIR")
+        case "$np" in "$nr"/*)
+          sub=${np#"$nr"/}; sub=${sub%%/*}
+          [ -f "$REPO_DIR/$sub/SKILL.md" ] && exit 0 ;;
+        esac
+      fi
+    fi
     response=${payload#*\"tool_response\"}
     [ -n "$response" ] || exit 0
     ctx=""
