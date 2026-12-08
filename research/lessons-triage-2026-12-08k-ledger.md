@@ -158,3 +158,36 @@ Inventory in section 8 confirmed by the user. Research: Slurm `sbatch` page (htt
 Result: new `hpc-job-scripts/references/orchestrator-operations.md` (9.5 KB; effective configuration, resuming and rerunning, testing and shell, files and logs, moving and patching scripts); `chaining-and-orchestrators.md` 11.7 to 8.1 KB (pattern only, pointer section); `hpc-job-scripts/SKILL.md` 10.9 to 11.1 KB (one pointer); `keypoint-moseq-workflow.md` (migrating steps 1 and 9) and `deeplabcut-hpc/references/training-sweeps.md` point to the new file. All 22 rule rows of the inventory were checked findable by grep in one of the two files. Inventory row 13's sed rule lives in the new file and points to `windows-line-endings.md` (no edit there). Entries recorded `fix`: 37, 38, 48, 74, 99, 108, 115, 116, 119, 125, 132, 148, 159, 165, 166, 214, 257, 315, 319. Stay parked (domain or other target): 172, 224, 66, and the DLC-only and kpms-only entries. kpms workflow reference grew 31.4 to 32.3 KB (over any size budget; not touched further, a separate rework candidate with the 12.5 KB kpms `SKILL.md`).
 
 Checks: `lint_skills()` three skills (info rows only, all pre-existing), `agentskills validate hpc-job-scripts` valid, `check_skill_links()` clean. Not checked: `check_skill_clashes()` (no skill description changed), anything on a real cluster, `--test-only` docs.
+
+## 10. Proposal: rework of keypoint-moseq SKILL.md and workflow reference (2026-12-08, not built)
+
+Tier B (31.5 KB reference with 16 commits, SKILL.md 12.2 KB over the 12 KB budget, 7 parked entries). Reproduction: read only. `patch_gate()` says `patch` for both files (one edit each since the last 4+ line commits, no rework logged), so the gate does not force a rework; the case rests on size (a reference six times its sibling files) and on the parked entries having no good home. Limit: this would be the third rework of this run (job-opportunity-watch ledger, orchestrator operations), over the "at most one or two" limit in `patch-gate.md`; building it needs the user to lift the limit or to run it next session.
+
+Research: kpms stable docs "Advanced topics" page re-read today (https://keypoint-moseq.readthedocs.io/en/stable/advanced.html): `generate_syllable_mapping(results, [[1,3],[4,5]])` and `apply_syllable_mapping` exist, merged results saved to a new `results_merged.h5`; numbering of merged IDs is not stated; the page does not distinguish real-video from keypoints-only grid movies. This contradicts entry 144's "no merge function" (the entry's premise is stale: it says "a lookup table applied downstream", which fits if the user's pipeline is the one at issue); the skill text already says there is a merge function.
+
+### Section sizes of `keypoint-moseq-workflow.md` (bytes)
+
+Version changes 8,548; Pipeline 4,962 (includes about 2,600 of per-version test findings); Kappa 3,388; Splitting by velocity 3,592; Migrating 2,263; Advanced options 2,140; Checking the fit 1,714; Preparing data 1,125; Data requirements 924; Config keys 902; Applying 642; Output structure 556; contents 1,510.
+
+### Underlying design problem
+
+One reference carries four jobs (version history, how to run the pipeline, how to judge and select fits, how to post-process syllables), so each new finding (merge checks, lookup guard, acceptance criterion) is appended where the sections happen to be, and SKILL.md carries rules that duplicate the reference. Fix ladder: rung 2 (structure).
+
+### Proposed shape
+
+| New file | Content (from) | Size |
+|---|---|---|
+| `kpms-version-changes.md` | Version table and its update-grep note (Version changes) | 8.6 KB |
+| `keypoint-moseq-workflow.md` (core) | Pipeline, output structure, config keys, preparing data, applying a model, data requirements, Migrating (kept short, generic steps already point to `orchestrator-operations.md`) | about 10 KB |
+| `fit-selection.md` | Kappa section, Checking the fit, multi-seed EML selection and tie-break; new: acceptance criterion stated against the pool spread and an all-pairs agreement baseline (#173) | about 6.5 KB |
+| `syllable-postprocessing.md` | Advanced options merge bullet, Splitting by velocity; new: merge sanity check (compare member usage across conditions, review real-video grid movies, keep unsure syllables unmerged) (#152), bounds guard when remapping labels through a lookup table (#172), with-video grid movie recipe pointing to the docs (#144, recipe details unverified) | about 8 KB |
+
+New text per entry:
+- #39: one decision note in `downstream-analysis.md` ("which export for R": the summarise CSVs or `kpms_results.R` for bout/usage tables, `save_results_as_csv` per recording, join metadata on the recording name).
+- #143: one sentence in `fit-selection.md` or `hpc-and-troubleshooting.md`: ask first for the combine and enrich status JSONs, which already record recording count, syllable count and metadata matches, before asking for more checks.
+- #144: premise partly stale (merge function exists); the with-video recipe is added only as a pointer to the docs call pattern, flagged untested.
+- #66 stays parked (hand-off practice, not kpms).
+
+SKILL.md (12.2 KB to about 11 KB): workflow step 4 and 6 shortened to pointers to the two new files; Files list updated; "What runs where" table and the long "Not verified" paragraph trimmed (details already in `tested-and-not-tested.md`). Rules 1 to 12 stay. Other files touched: link updates in `SKILL.md` line 26 ("Advanced options" section name), `hpc-and-troubleshooting.md` line 97 (workflow reference), `downstream-analysis.md` (decision note). `hpc-and-troubleshooting.md` (15 KB, earlier deferrals) is NOT in scope; it could be split in a later rework.
+
+Checks planned: rule inventory table per section before editing, every rule findable by grep afterwards, `lint_skills`, `agentskills validate`, `check_skill_links`, the AST-free grep for old section names across the repo, rework-log row. Not verified so far: nothing run; merged-ID numbering and with-video recipe remain source-read claims.
