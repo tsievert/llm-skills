@@ -32,3 +32,4 @@ date	target	reason
 2026-12-08	skill-feedback-triage/scripts/churn.R	2026-12-08 triage: one argument or one added line; no contradiction or overlap
 2026-12-08	skill-feedback-triage/scripts/lessons_report.R	2026-12-08 triage: one argument or one added line; no contradiction or overlap
 2026-12-08	github-skill-maintenance/references/pitfalls.md	2026-12-08 triage: one argument or one added line; no contradiction or overlap
+2026-12-08	skill-feedback-triage/references/usage-review.md	Patched with one clause; the skill was reworked today and the gate flagged it only through earlier edits

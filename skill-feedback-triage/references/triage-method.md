@@ -60,7 +60,7 @@ for a later run. Key the ranking rows by `L$key` (file, skill, title). `parked_r
 The target scan shows pressure; the patch gate forces a decision. After outcomes are chosen, list one path per
 proposed edit and run `patch_gate()` (`scripts/churn.R`). A row is `rework-or-defer` when the file has 3 or more
 substantive edits (commits changing 4 or more lines of it) since its last rework (or in the window if never
-reworked), when this run edits it twice, or when this run edits 4 or more files in the same skill. One-line
+reworked), when this run edits it twice, or when this run edits 4 or more files in the same skill and the file has at least one substantive edit. One-line
 fixes do not count as churn. Thresholds count all commits, not only triage ones: read them as a prompt to
 look, then judge.
 
@@ -97,7 +97,8 @@ look, then judge.
   `~/.posit/lessons/inbox/` with bash, before archiving, so the archived file is valid; state it in the table.
 - **Normalise line endings before linting.** After edit-tool or `sed` changes, run `fix_eol()` (from
   `github-skill-maintenance/scripts/lint_skills.R`) and then `lint_skills()`. When an entry's fix text contains
-  backslash sequences (such as `\r`), apply it with the edit tool, not `sed`, and check with `grep -cU $'\r'`.
+  backslash sequences (such as `\r` or an R lambda `\(`) or is a long multi-line replacement, apply it with the edit
+  tool, not `sed` or an R string, and grep that each edit applied before linting (`grep -cU $'\r'` for CRLF).
 - **Shared boilerplate has one canonical text** (the "Capture lessons" and "Explain the reasoning" sections);
   change it by script across all skills in one commit, never by editing one copy.
 - **First-hand observations.** A version-specific or cluster-only fact that cannot be reproduced locally gets a

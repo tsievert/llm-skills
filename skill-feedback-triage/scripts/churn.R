@@ -135,7 +135,8 @@ patch_gate <- function(targets, repo = getwd(), days = 60, log = rework_log_read
   })
   out$deferred_n <- vapply(hit, nrow, 1L)
   out$last_deferral <- vapply(hit, function(h) if (nrow(h)) h$reason[which.max(as.Date(h$date))] else "", "")
-  out$verdict <- ifelse(out$file_edits >= churn_edits | out$proposed >= 2 | out$skill_files >= 4,
+  # A wide batch only matters where the file already has substantive edits
+  out$verdict <- ifelse(out$file_edits >= churn_edits | out$proposed >= 2 | (out$skill_files >= 4 & out$file_edits >= 1),
                         "rework-or-defer", "patch")
   out[order(out$verdict, -out$file_edits), ]
 }

@@ -16,7 +16,7 @@ cp ~/.posit/lessons/dispositions.tsv .posit/assistant/lessons-work/ 2>/dev/null 
 ls ~/.posit/lessons/inbox/*.md | wc -l; ls .posit/assistant/lessons-work/inbox | wc -l   # counts must match
 ```
 
-The R session cannot write to the system scratch directory either; any file R must read (for example an original copy for a before/after comparison) goes into the repo's git-ignored `tmp-examples/`, written by bash, and is deleted afterwards.
+The R session cannot write to the system scratch directory either; any file R must read or source (an original copy for a before/after comparison, a staged patch script) goes into the repo's git-ignored `tmp-examples/`, written by bash, and is deleted afterwards.
 
 Remove the work copy once the run is archived the same way: `mv .posit/assistant/lessons-work "$PA_SCRATCH_DIR/lessons-work-done"`, in its own command, which leaves the project clean. Variant-named leftovers (for example `lessons-work2`) are not touched by the first command: check what they contain, then move them only with the user's approval.
 
