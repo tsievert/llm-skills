@@ -46,3 +46,9 @@ date	commit	target
 2026-12-08	c5f9d42	skill-feedback-triage/references/triage-method.md
 2026-12-08	c5f9d42	skill-feedback-triage/references/rework.md
 2026-12-08	c5f9d42	skill-feedback-triage/scripts/churn.R
+2026-12-08	f032e09	job-opportunity-watch/references/stage-s4-classify.md
+2026-12-08	f032e09	job-opportunity-watch/references/stage-s5-discover.md
+2026-12-08	f032e09	job-opportunity-watch/references/state-and-files.md
+2026-12-08	f032e09	job-opportunity-watch/references/classification.md
+2026-12-08	f032e09	job-opportunity-watch/scripts/pipeline/jw_contracts.R
+2026-12-08	f032e09	job-opportunity-watch/scripts/pipeline/jw_pipeline.R
