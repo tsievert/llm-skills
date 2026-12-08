@@ -54,3 +54,5 @@ date	commit	target
 2026-12-08	f032e09	job-opportunity-watch/scripts/pipeline/jw_pipeline.R
 2026-12-08	ef95225	hpc-job-scripts/references/chaining-and-orchestrators.md
 2026-12-08	ef95225	hpc-job-scripts/references/orchestrator-operations.md
+2026-12-08	0c01b70	keypoint-moseq/references/keypoint-moseq-workflow.md
+2026-12-08	0c01b70	keypoint-moseq/SKILL.md
