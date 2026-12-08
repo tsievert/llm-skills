@@ -1615,3 +1615,8 @@ First use of the `rework` gate from `skill-feedback-triage`. The 1103-line, 66-f
 
 - Eight actionable entries: 3 fix (patch gate and deferral mechanism reworked together: `patch_gate()` counts only commits changing 4+ lines and ignores deferrals older than a logged rework; `rework.md` step 1 checks the rework log; one rule for repairing malformed entry files), 3 already-present (sz level-order wording, CRLF from `writeLines`, churn row limit), 2 parked (SKILL.md size-limit notes). 4 note-only entries recorded as no-change. Ledger: `research/lessons-triage-2026-12-08g-ledger.md`.
 - Full run: 12 ledger rows added, watermark set to 2026-12-08T16:04:23, all 50 inbox files kept (each holds parked entries). Not verified: the supersede filter on a real stale deferral; live use of the reworked gate.
+
+## 2026-12-08: gam-interpretation rework
+
+- Rework of the four references plus a new `group-means-and-random-effects.md`: simulation-argument names now in one table (`recent-developments.md`), one-column 0.12.1 status table (dev-build columns dropped), rules stated once (group comparisons and derivatives in `uncertainty-and-inference.md`, recipes only in `visualisation.md`), single-project recipes with evidence labels moved to the new file, max-t and PCA bootstrap notes moved to `gam-mgcv/references/model-comparison.md`. References about 62 KB to about 52 KB; SKILL.md 9,988 to 9,800 bytes. Ledger: `research/gam-interpretation-rework-ledger.md`.
+- Checks: lint and `agentskills validate` clean for both skills. Not verified: status-table calls were not re-run; unreleased gratia news read only in part.
