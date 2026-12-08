@@ -94,3 +94,59 @@ Fix ladder: rung 2 (structure). Alternative considered: patch each domain file (
 | 4. Defer | `benchmark-interpretation.md` (not part of this cluster); `pytorch-config-tuning.md` |
 
 Gate state (`patch_gate`): `rework-first` for `pitfall-details.md`, `hpc-and-troubleshooting.md`, `common-problems.md`, DLC `SKILL.md`; `rework-or-defer` for `benchmark-interpretation.md` and kpms `SKILL.md` (12.2 KB, over 12 KB); `patch` for `training-sweeps.md` and the kpms workflow file. This is the second rework of the run (job-opportunity-watch was the first), at the limit in `patch-gate.md`. Not verified: only text and gate output read; nothing run, no cluster check possible, and the claims of the entries stay single-report.
+
+## 8. Rework inventory: chaining-and-orchestrators.md (2026-12-08, awaiting confirmation)
+
+Target: `hpc-job-scripts/references/chaining-and-orchestrators.md`, 11.7 KB, 132 lines, no rework logged. Pointers to it: `hpc-job-scripts/SKILL.md` lines 62-64 and 123, `deeplabcut-hpc/SKILL.md` line 11 (via the skill), none from `keypoint-moseq`. Original copy for comparison: git history (`f032e09` parent chain; file unchanged today).
+
+Underlying design problem: one file mixes the chaining pattern (what to submit and how to gate it) with a growing list of operating practices (config, testing, shell, logs), and the domain skills grew their own copies of the operating practices.
+
+New shape: keep `chaining-and-orchestrators.md` as the pattern (about 7 KB); new `orchestrator-operations.md` (about 7-8 KB) for operating and maintaining an orchestrated run, with a contents list and one heading per theme: effective configuration, resuming and rerunning, testing, shell and quoting, files and logs, moving and patching scripts.
+
+### Inventory (rule, origin, decision)
+
+| # | Rule (lines) | Origin | Decision |
+|---|---|---|---|
+| 1 | Pattern: one `sbatch` per stage, `afterok` chain, exits at once (12-26) | design | keep |
+| 2 | Exit 0 despite failure; `sbatch` itself fails to submit (28-47, `--kill-on-invalid-dep` scope) | Slurm tracker issues | keep |
+| 3 | Related weaknesses list: substring log classification, CRLF rewrite default, one-pattern regex, marker-file check (49-53) | review of a real orchestrator | keep, trim to one line each |
+| 4 | Gate job; exit codes and `tee`; empty `squeue`; `--dry-run` skips side effects (57-60) | use | keep |
+| 5 | Two-stage test: fake sbatch, `--test-only`, one real step (62) | use | keep |
+| 6 | Submission-loop template and `submit()` (77-105) | tested stub | keep |
+| 7 | `afterok` on whole array; `afterany` plus skip; resubmit failed indices; resume from a step with start index (107-121) | design | keep |
+| 8 | Back up in the same block as the edit (61) | use | move: files and moving |
+| 9 | Step markers hash only the variables the step reads (63) | use | move: resuming |
+| 10 | `EXTRA_SBATCH_ARGS` passthrough (64) | use | keep (pattern) |
+| 11 | Tests pin their inputs (65); shell pitfalls of the fake-sbatch test (66); `eval` hides failure (67); quote paths in `eval` expectations (69) | use | move and merge into one "shell and testing" list |
+| 12 | Values read by the orchestrator must reach the jobs (68) | use | move: merge into "effective configuration" with entries on which file wins, env var overrides, and a wrapper that reads a setting only from config |
+| 13 | Multi-line text through `sed` from Windows (70) | use | move; point to `windows-line-endings.md`, add sed-patch rule (re-read and dry-run after a scripted patch) |
+| 14 | Read a step before globbing its outputs (71); one leading token per file type (72) | use | move: files and logs |
+| 15 | Interactive blocks are self-contained (73); copy first and compare sizes (75) | use | move: shell and testing |
+| 16 | Unique batch ids (74) | use | move: resuming |
+| 17 | Keep the script to the next run; used-ID list (125) | use | move: moving and patching scripts |
+| 18 | Values with commas in `--export` (126) | use | move: shell and testing |
+| 19 | Judging whether a script is still used (127) | use | move: moving and patching scripts; add "identify the live orchestrator by the settings echoed in the latest job logs, state the assumption" |
+| 20 | Testing note (129-131) | tested | keep, one line |
+
+### New rules from the parked entries (generic, one report each unless noted)
+
+| # | New rule | Entries by title |
+|---|---|---|
+| N1 | Effective configuration: when two files define a key, read the sourcing order or print effective values in the dry run before editing; list environment variables the entry point reads that can override arguments; grep a wrapper for how a setting is passed before advising an option | config and limits disagree; overlapping keys; env var overrides command-line; assumed CLI option |
+| N2 | Rerun or extend a seeded array: change seed base and count, echo the seed range at submit (dry run), delete partial model folders (a cut-off checkpoint could resume), move old per-seed status and logs aside, check how the selection step counts models | rerun a seed subset; extend a seed ensemble; array start seed mismatch; resume mode for an existing run |
+| N3 | Reusing a step on a second set: list its fixed output names and check for collisions with the production run first, use a suffix or separate folder | selection script overwrites outputs |
+| N4 | Reversible scripted moves for untracked script folders: zip backup, manifest (old path, new path, sha256), revert script | two worked-well entries |
+| N5 | A smoke chain uses one throwaway root for all steps | smoke test needs nested project dirs |
+| N6 | Backup checks before an overwriting step are cluster-side and go first in the command blocks | local search cannot confirm cluster-only backups |
+| N7 | Log hygiene: `ls` the log folder or grep recursively; prefer machine-written status JSON over log scraping | grep in the wrong directory |
+| N8 | Reading an installed package's source: give the config-derived conda prefix route first | find from system root failed |
+
+### Stays in the domain skills
+
+- keypoint-moseq: label-lookup bounds guard, EML acceptance criterion, merge checks, checkpoint validity in `kpms_headless_fit.py` (point to `checkpoint-requeue.md`), "Migrating an existing script set" steps 1, 8 and 9 become pointers to N4 and rule 19, steps 2 to 7 stay (version-specific).
+- deeplabcut-hpc: evaluation OOM for PAF nets, `auto_track`, minimal config, detector identity; "Orchestrator checks" bullets that are generic (own output path, shell defaults, resubmit after failure) get a pointer.
+- Not in this rework: the manifest-driven sampler pattern for arrays (`hpc-python-code`, one report), the multi-conversation hand-off note (already in user memory and `staged-assistant-workflow`).
+
+### Size plan and checks
+
+`chaining-and-orchestrators.md` 11.7 KB to about 7 KB; new file about 8 KB; `hpc-job-scripts/SKILL.md` stays at 10.9 KB plus one pointer line (about 11.1 KB, under 12 KB); kpms `SKILL.md` and the workflow reference are not enlarged. After the change: `lint_skills()`, `agentskills validate`, `check_skill_links()`, `check_skill_clashes()` (new reference, no new skill), every keep/merge/move row findable by grep, rework-log row in a follow-up commit. Not tested: nothing here is run on a cluster; the new rules are single reports and are written as practices, not verified facts.
