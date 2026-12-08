@@ -68,3 +68,29 @@ Not verified: the extra-row route has not been built or tested; the report/`jw_r
 ## 6. Rework built (2026-12-08)
 
 ledger route: `jw_s4_extra()`, `jw_ledger_find()`, `jw_ledger_import_tsv()`; decision enum gains extra, duplicate, unreadable (notes required); gate exempts extra; legacy `jw_opp_upsert`/`jw_opp_expire`/tsv removed. Tests 117 green in test_pipeline.R (was 90; all four files 256 expectations). Entries 321, 326, 327, 330, 331, 336, 341 recorded as fix; 343 (failed-link report) not addressed, stays parked. Not verified: a real data folder (the tsv import and the report summary were tested on synthetic data only); `jw_opp_expire` removed without replacement (ledger statuses change through s4 amend).
+
+## 7. Parked-recheck dispositions and next rework cluster (2026-12-08)
+
+Recorded `park` for the 74 still-parked entries (33 partly fixed, remaining open; the 14 closed or fixed earlier today excluded) and copied the ledger back. `park` was already their status, so this updates rows only; the per-entry verdicts (fixed / partly / open) live in section 2 and in the subagent reports, which are not committed. Verdicts came from text-only reads.
+
+### Proposal: rework of the cluster-run practices for orchestrated sweeps (deeplabcut-hpc, keypoint-moseq, hpc-job-scripts)
+
+Tier B (churned targets, about 20 entries, mostly single reports but one theme). Entries by title:
+- orchestrator: resume mode for an existing run; rerun a seed subset and move stale per-seed logs aside; several orchestrator generations coexist (which is live); config and limits file disagree (later-sourced wins); env vars read by a reused entry point override arguments; model-selection script overwrites production outputs on a subset (output-name collisions); truncated checkpoint after failed write resumes silently.
+- migration and maintenance: scripted move with checksum manifest and revert (worked-well); cluster-only backup files cannot be confirmed locally; scripted merge of two script versions; shell-edit pitfalls when patching with sed; label remapping needs a bounds guard; hand-off practice for a multi-conversation port.
+- DLC-only: out-of-memory at evaluation in bottom-up nets (3 entries), `auto_track` outputs, single versus multi-animal merge, detector identity, minimal `PoseConfig.build` dict, ffmpeg label steps, benchmark export choice.
+
+Finding: the generic half of this cluster is not DLC- or kpms-specific. `hpc-job-scripts/references/chaining-and-orchestrators.md` already owns orchestrator design (11.9 KB, at the limit) and about 8 parked hpc-job-scripts and hpc-resource-allocation entries describe the same gaps (reversible scripted moves, which config file wins, env var overrides, seed-base offsets, per-array concurrency cap). Adding the generic rules to two domain skills would duplicate them (clash rule in `AGENTS.md`).
+
+Underlying design problem: orchestrator practices are split by domain skill and appended as bullets (kpms "Migrating an existing script set" 9 steps in a 31 KB reference; DLC "Orchestrator checks" 11 bullets), while the general file is full.
+
+Fix ladder: rung 2 (structure). Alternative considered: patch each domain file (rejected: `patch_gate()` says `rework-first` for `pitfall-details.md`, `hpc-and-troubleshooting.md`, `common-problems.md` and DLC `SKILL.md`, and the generic rules would be duplicated).
+
+| Step | Decision |
+|---|---|
+| 1. Split `chaining-and-orchestrators.md` into the pattern file and a new `orchestrator-operations.md` (resume, seed subsets and stale logs, effective-config check, env var overrides, reversible scripted moves with manifest, patching scripts safely, checkpoint validity pointer to `checkpoint-requeue.md`) | rework, generic rules from about 10 entries land once |
+| 2. kpms: keep domain items (EML criterion wording, merge checks, output-name collisions for model selection, label-map guard); move the orchestrator-flavoured "Migrating an existing script set" steps that are generic to step 1 and point to it | rework; frees space in the 31 KB workflow file |
+| 3. DLC: keep evaluation OOM for PAF nets, `auto_track` table, minimal config; replace "Orchestrator checks" generic bullets by a pointer | rework |
+| 4. Defer | `benchmark-interpretation.md` (not part of this cluster); `pytorch-config-tuning.md` |
+
+Gate state (`patch_gate`): `rework-first` for `pitfall-details.md`, `hpc-and-troubleshooting.md`, `common-problems.md`, DLC `SKILL.md`; `rework-or-defer` for `benchmark-interpretation.md` and kpms `SKILL.md` (12.2 KB, over 12 KB); `patch` for `training-sweeps.md` and the kpms workflow file. This is the second rework of the run (job-opportunity-watch was the first), at the limit in `patch-gate.md`. Not verified: only text and gate output read; nothing run, no cluster check possible, and the claims of the entries stay single-report.
