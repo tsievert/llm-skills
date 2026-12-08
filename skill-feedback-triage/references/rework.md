@@ -29,8 +29,9 @@ therefore makes the rule list and the rationale explicit before anything is dele
 3. **Name the underlying design problem** (one sentence) and the new shape (headings, decision table,
    checklist, script, lint check). Prefer the higher rungs of the fix ladder in `triage-method.md`.
 4. **Net size does not grow** for a SKILL.md; detail moves to `references/`, never into more SKILL.md lines.
-5. **Show the user** the inventory table and the new shape before editing; a rework is approved as a whole,
-   in the triage table or by `AskUser`.
+5. **Show the user** the inventory table and the new shape before editing; approving a `rework` row in the triage
+   table covers the decision to rework, and the inventory and new shape are still shown and confirmed (the
+   triage table itself or `AskUser`) before the first edit.
 6. **Write the new text** without provenance. Put the rule inventory and rationale in the ledger under
    `research/`, not in the skill.
 
