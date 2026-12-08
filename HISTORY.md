@@ -1604,3 +1604,9 @@ First use of the `rework` gate from `skill-feedback-triage`. The 1103-line, 66-f
 - Dispositions recorded and the ledger copied back; no watermark and no files moved yet. Checks: lint clean for the one edited skill. Ledger: `research/lessons-triage-2026-12-08e-ledger.md`.
 
 - Archived the 2026-12-08 triage runs (subsets c, d, e): all 50 inbox files kept (each holds parked entries, so nothing moved to `processed/`, as expected), watermark set to 2026-12-08T14:07:16, ledger copied back, work folder moved to scratch.
+
+## 2026-12-08: triage run f (final archive)
+
+- Ten actionable entries plus one malformed entry (invalid type; the original lesson file could not be repaired from the assistant, so it was recorded as no-change): 3 fix (n argument for the churn table, chars comment on lesson_print, subset-to-full-run line in the archive checklist), 2 add-note (tsv line-ending warning in pitfalls, rm -f of named files in rework.md), 1 already-present, 4 park (patch gate on tiny edits, fix_eol after write, batched grep helper, one-sentence deferral). 45 note-only entries recorded as no-change.
+- Reworks in the same session: three triage references (rework.md, archive-checklist.md, work-copy.md) deduplicated, and the whole gam-mgcv skill (SKILL.md, sz references, remaining references; new sz-k-and-contrasts.md and gamlss2-random-effects.md). The level-order claim for sz terms did not reproduce and was reworded as a hypothesis. Ledgers: `research/lessons-triage-2026-12-08f-ledger.md`, `research/gam-mgcv-ledger.md`.
+- Full run: 1,264 to 1,319 ledger rows, watermark set to 2026-12-08T14:39:15, two files moved to `processed/`, 49 kept because they hold parked entries. Three small deferrals recorded. Not verified: `agentskills validate` for skill-feedback-triage; live use of the reworked files.

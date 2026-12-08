@@ -29,3 +29,6 @@ date	target	reason
 2026-12-08	github-skill-maintenance/scripts/lint_skills.R	one 3-line guard in a healthy script; no overlap
 2026-12-08	upstream-bug-report/references/issue-draft.md	one clause merged into an existing step; steps do not contradict
 2026-12-08	job-opportunity-watch/references/portal-quirks.md	one sentence added; no contradiction
+2026-12-08	skill-feedback-triage/scripts/churn.R	2026-12-08 triage: one argument or one added line; no contradiction or overlap
+2026-12-08	skill-feedback-triage/scripts/lessons_report.R	2026-12-08 triage: one argument or one added line; no contradiction or overlap
+2026-12-08	github-skill-maintenance/references/pitfalls.md	2026-12-08 triage: one argument or one added line; no contradiction or overlap
