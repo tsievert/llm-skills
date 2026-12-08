@@ -10,7 +10,8 @@ jw_enums <- list(
   source_status = c("ok", "ok_js_suspect", "ok_nav_only", "blocked", "http_error", "error", "non_html", "search_engine"),
   source_flag   = c("fine", "weak", "nav_only", "not_assessed"),
   verdict       = c("open", "expired", "no_deadline_found", "unreadable", "parse_error", "not_checked"),
-  decision      = c("rejected_title", "classified"),
+  # extra: an item from outside the queue (jw_s4_extra); duplicate, unreadable: a pending item with no usable row (needs notes)
+  decision      = c("rejected_title", "classified", "extra", "duplicate", "unreadable"),
   class         = c("A", "B", "C", "D", "E"),
   status        = c("Verified open", "Probably open", "Deadline conflict", "Unresolved", "Expired",
                     "Inaccessible", "Rejected", "Irrelevant", "Network only", "Funding only"),
@@ -77,8 +78,9 @@ jw_contracts <- function(today = Sys.Date()) {
         s4_class_enum    = sprintf("is.na(class) | class %%in%% %s", .q(jw_enums$class)),
         s4_status_enum   = sprintf("is.na(status) | status %%in%% %s", .q(jw_enums$status)),
         s4_track_enum    = sprintf("is.na(track) | track %%in%% %s", .q(jw_enums$track)),
-        s4_classified_complete = 'decision != "classified" | (!is.na(opp_id) & !is.na(class) & !is.na(status) & !is.na(track))',
-        s4_why           = 'decision != "classified" | (!is.na(why) & !is.na(weakest_dimension))',
+        s4_classified_complete = '!(decision %in% c("classified", "extra")) | (!is.na(opp_id) & !is.na(class) & !is.na(status) & !is.na(track))',
+        s4_why           = '!(decision %in% c("classified", "extra")) | (!is.na(why) & !is.na(weakest_dimension))',
+        s4_note_needed   = '!(decision %in% c("duplicate", "unreadable")) | !is.na(notes)',
         s4_verified_open = 'status != "Verified open" | is.na(status) | (!is.na(evidence_url) & grepl("^https?://", evidence_url))',
         s4_near_miss     = "is.na(near_miss) | near_miss == FALSE | !is.na(near_miss_rule)")),
     s5 = list(
@@ -149,8 +151,12 @@ jw_gate_s1 <- function(s1, expected_n) {
 # s3 must have exactly one row for every s2 item.
 jw_gate_s3 <- function(s3, s2) .gate_ids("s3_coverage", s3$item_id, s2$item_id, "s2 queue item", "s3 row")
 
-# s4 must decide every s3 candidate that is not expired: one row each, no strangers.
-jw_gate_s4 <- function(s4, s3) .gate_ids("s4_coverage", s4$item_id, s3$item_id[s3$verdict != "expired"], "candidate", "s4 row")
+# s4 must decide every s3 candidate that is not expired: one row each, no strangers. Rows with
+# decision "extra" (items from outside the queue, see jw_s4_extra) are exempt from the match.
+jw_gate_s4 <- function(s4, s3) {
+  s4 <- s4[is.na(s4$decision) | s4$decision != "extra", , drop = FALSE]
+  .gate_ids("s4_coverage", s4$item_id, s3$item_id[s3$verdict != "expired"], "candidate", "s4 row")
+}
 
 .gate_ids <- function(code, have, want, want_label, have_label) {
   out <- .none()

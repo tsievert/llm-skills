@@ -55,12 +55,18 @@ re-reported unless something changed.
 
 One row per pending item: build the table from `jw_pending("s4")`, not from the s2 queue. `jw_pending()` and
 the gate leave out items that s3 marked `expired`, and an s4 row for one fails the close with `s4_coverage`
-("rows that match no candidate"). `decision = "rejected_title"` needs nothing else. `decision = "classified"` needs
+("rows that match no candidate"). `decision = "rejected_title"` needs nothing else; `duplicate` (same vacancy as another row) and `unreadable`
+(page cannot be read) need only `notes`. `decision = "classified"` needs
 `opp_id` (a stable id you choose: employer slug plus reference), `class` A-E, one final `status`
 (`classification.md`), `track`, `why` and `weakest_dimension`; `Verified open` also needs `evidence_url` of
 the official page. If an item fails exactly one hard rule (FTE, language, geography) but is strong elsewhere,
 set `near_miss = TRUE` and name the rule in `near_miss_rule`. The rule stays applied, the report shows what it
-costs, and relaxing it is the user's decision.
+costs, and relaxing it is the user's decision. Leave `deadline` NA when none is stated.
+
+An opportunity from outside the queue (a hand-checked sheet row, a verified s5 lead) goes in with
+`jw_s4_extra(rows)`: same columns as a classified row, `decision` and `item_id` are filled in, it counts as
+extra in the completeness gate and reaches the ledger at close. Run `jw_ledger_find(employer, title)` first; a known
+`opp_id` is refused unless `update = TRUE`. After s4 is closed it re-opens and re-closes s4 for you.
 
 ## Close
 

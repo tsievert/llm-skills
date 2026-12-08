@@ -188,6 +188,66 @@ test_that("jw_s4_amend corrects one row in place, refuses unknown ids, and parts
   p <- jw_parts_read("s4", WK, r); expect_equal(sum(p$item_id == "i3"), 1); expect_equal(p$class[p$item_id == "i3"], "D")
 })
 
+extra_ok <- function(...) as.data.frame(utils::modifyList(list(opp_id = "hand-c-1", class = "C", status = "Probably open", track = "supplementary",
+  employer = "Org C", title = "Role z", country = "FI", why = "fits", weakest_dimension = "contract"), list(...)), stringsAsFactors = FALSE)
+close_s4 <- function(r) { jw_stage_begin("s4", WK, r); jw_part_write(s4_ok(), "s4", WK, r); jw_stage_close("s4", WK, r, TODAY) }
+
+test_that("extra rows (items outside the queue) pass the gate, reach the ledger, and strangers are still refused", {
+  expect_equal(nrow(jw_gate_s4(rbind(s4_ok(), transform(s4_ok()[1, ], item_id = "x-1", decision = "extra")), s3_ok())), 0)
+  expect_match(jw_gate_s4(rbind(s4_ok(), transform(s4_ok()[1, ], item_id = "zzz")), s3_ok())$message[1], "match no")
+  r <- new_root(); build_to_s3(r); close_s4(r)
+  expect_equal(nrow(jw_s4_extra(extra_ok(), WK, r)), 0)
+  expect_equal(jw_manifest_read(jw_run_dir(WK, r))$stages$s4$status, "done")
+  d <- jw_read_stage("s4", WK, r); expect_equal(nrow(d), 4); expect_equal(d$decision[d$item_id == "x-hand-c-1"], "extra")
+  led <- jw_ledger_read(r); expect_true("hand-c-1" %in% led$opp_id); expect_equal(led$first_week[led$opp_id == "hand-c-1"], WK)
+})
+
+test_that("jw_s4_extra refuses a known opp_id unless update = TRUE, and a bad row fails the close until amended", {
+  r <- new_root(); build_to_s3(r); close_s4(r)
+  expect_error(jw_s4_extra(extra_ok(opp_id = "uni-a-123"), WK, r), "already decided or in the ledger")
+  jw_s4_extra(extra_ok(), WK, r)
+  expect_error(jw_s4_extra(extra_ok(), WK, r), "hand-c-1")
+  jw_s4_extra(extra_ok(status = "Expired"), WK, r, update = TRUE)
+  expect_equal(jw_ledger_read(r)$status[jw_ledger_read(r)$opp_id == "hand-c-1"], "Expired")
+  r2 <- new_root(); build_to_s3(r2); close_s4(r2)
+  v <- jw_s4_extra(transform(extra_ok(), why = NA_character_), WK, r2)
+  expect_true("s4_why" %in% v$code); expect_equal(jw_manifest_read(jw_run_dir(WK, r2))$stages$s4$status, "failed")
+  jw_s4_amend("x-hand-c-1", why = "fits", week = WK, root = r2)
+  expect_equal(jw_manifest_read(jw_run_dir(WK, r2))$stages$s4$status, "done")
+})
+
+test_that("before s4 closes an extra row is only queued, then merged at close", {
+  r <- new_root(); build_to_s3(r); jw_stage_begin("s4", WK, r)
+  expect_null(jw_s4_extra(extra_ok(), WK, r))
+  expect_setequal(jw_pending("s4", WK, r)$item_id, c("i1", "i3", "i4"))
+  jw_part_write(s4_ok(), "s4", WK, r)
+  expect_equal(nrow(jw_stage_close("s4", WK, r, TODAY)), 0)
+  expect_true("hand-c-1" %in% jw_ledger_read(r)$opp_id)
+})
+
+test_that("duplicate and unreadable decisions need a note; jw_ledger_find looks up by employer and title", {
+  r <- new_root(); build_to_s3(r)
+  x <- s4_ok(); x$decision[3] <- "duplicate"
+  jw_stage_begin("s4", WK, r); jw_part_write(x, "s4", WK, r)
+  expect_true("s4_note_needed" %in% jw_stage_close("s4", WK, r, TODAY)$code)
+  x$notes[3] <- "same vacancy as i1"; jw_stage_begin("s4", WK, r); jw_part_write(x[3, ], "s4", WK, r)
+  expect_equal(nrow(jw_stage_close("s4", WK, r, TODAY)), 0)
+  expect_equal(jw_ledger_find("uni a", root = r)$opp_id, "uni-a-123")
+  expect_equal(nrow(jw_ledger_find(title = "nothing like this", root = r)), 0)
+})
+
+test_that("the pre-pipeline opportunities.tsv imports once into the ledger and is renamed", {
+  r <- new_root(); dir.create(file.path(r, "state"))
+  old <- data.frame(opp_id = c("a-1", "b-2", "c-3"), url = "https://x.example", employer = c("A", "B", "C"), title = "t",
+                    country = "FI", track = "primary", contract = "2 y", deadline = c("2026-12-01", NA, NA),
+                    class = c("B", "Z", "C"), status = c("Probably open", "Unresolved", "Expired"),
+                    first_seen = "2026-10-27T10:00:00", last_seen = "2026-10-27T10:00:00", notes = NA)
+  utils::write.table(old, file.path(r, "state", "opportunities.tsv"), sep = "\t", quote = FALSE, row.names = FALSE, na = "")
+  res <- jw_ledger_import_tsv(r); expect_equal(unname(res), c(2L, 1L))
+  expect_setequal(jw_ledger_read(r)$opp_id, c("a-1", "c-3")); expect_equal(jw_ledger_read(r)$first_week[1], WK)
+  expect_true(file.exists(file.path(r, "state", "opportunities.tsv.imported"))); expect_equal(unname(jw_ledger_import_tsv(r)), c(0L, 0L))
+})
+
 test_that("jw_status lists unreported errors; jw_load records the script dir; render with a bad script dir stops", {
   r <- new_root(); dir.create(jw_run_dir(WK, r), recursive = TRUE)
   jw_problem("s6", "report_render_failed", "boom", "error", 1L, WK, r)

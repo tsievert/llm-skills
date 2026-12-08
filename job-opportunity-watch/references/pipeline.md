@@ -47,7 +47,7 @@ hand; change links and profile through the R functions in `jw_links.R` (loaded b
    (found in this build: `!logical_column` is unsupported; write `col == FALSE`).
 3. **Completeness gate.** Neither package can say "every shortlisted item was decided exactly once".
    `jw_gate_s3`, `jw_gate_s4` and `jw_gate_s1` compare id sets between consecutive stages: missing, extra and
-   duplicate ids are errors. A stage whose validation has an error is `failed`, not `done`, and the report
+   duplicate ids are errors (s4 rows with `decision = "extra"`, added by `jw_s4_extra()`, are exempt from the match). A stage whose validation has an error is `failed`, not `done`, and the report
    is labelled INCOMPLETE.
 
 ## Locks, atomic writes, Windows

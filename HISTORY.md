@@ -1643,3 +1643,7 @@ First use of the `rework` gate from `skill-feedback-triage`. The 1103-line, 66-f
 ## 2026-12-08: lessons triage run (9 actionable entries)
 
 - Outcomes: 6 fix, 2 already-present, 1 park, 5 note-only no-change. Text additions: git history queries via bash (`triage-method.md`), large-backlog recheck route and "fixed (partly)" rule (`triage-checks.md`), `fix_eol`/lint before `git add` and no batching of the commit with repo-touching R calls (`archive-checklist.md`). Patch gate: `patch` for both files. Ledger: `research/lessons-triage-2026-12-08j-ledger.md`. Not verified: the new wording was not exercised on a real run; the renormalise question (parked) needs a second report.
+
+## 2026-12-08: job-opportunity-watch ledger route rework
+
+- Design problem: the parquet cross-week ledger was fed only from the s4 queue while the older tsv ledger and `jw_opp_upsert()` stayed documented, so an item from outside the queue had no valid route. New `jw_s4_extra()` (decision `extra`, exempt from the s4 coverage match, ledger update on close), `jw_ledger_find()`, one-time `jw_ledger_import_tsv()`; decisions `duplicate` and `unreadable` need notes; the tsv helpers were removed and references updated. Absorbs seven parked entries; the failed-link report entry stays parked. Checks: 256 expectations green (27 new), lint clean, validate valid. Not verified: a real data folder.

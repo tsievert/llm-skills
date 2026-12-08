@@ -282,7 +282,7 @@ jw_ledger_read <- function(root = jw_root()) {
   if (file.exists(p)) as.data.frame(.read_pq(p)) else as.data.frame(jw_coerce(data.frame()[0, ], jw_contracts()$ledger$schema))
 }
 jw_ledger_upsert <- function(week = jw_week_id(), root = jw_root()) {
-  s4 <- jw_read_stage("s4", week, root); s4 <- s4[s4$decision == "classified", ]
+  s4 <- jw_read_stage("s4", week, root); s4 <- s4[s4$decision %in% c("classified", "extra"), ]
   cur <- jw_ledger_read(root); keep <- c("opp_id", "employer", "title", "country", "track", "contract", "deadline", "class", "status", "notes")
   for (i in seq_len(nrow(s4))) {
     new <- s4[i, keep]; new$url <- s4$evidence_url[i]; new$last_week <- week
@@ -292,6 +292,50 @@ jw_ledger_upsert <- function(week = jw_week_id(), root = jw_root()) {
   }
   jw_write_parquet(cur, jw_ledger_path(root), jw_contracts()$ledger$schema)
   invisible(cur)
+}
+# Ledger rows whose employer and title contain the given text (case-insensitive, either may be NULL).
+# Run it before calling a lead new.
+jw_ledger_find <- function(employer = NULL, title = NULL, root = jw_root()) {
+  led <- jw_ledger_read(root); hit <- rep(TRUE, nrow(led))
+  has <- function(x, p) !is.na(x) & grepl(tolower(p), tolower(x), fixed = TRUE)
+  if (!is.null(employer)) hit <- hit & has(led$employer, employer)
+  if (!is.null(title)) hit <- hit & has(led$title, title)
+  led[hit, c("opp_id", "employer", "title", "class", "status", "deadline", "first_week", "last_week"), drop = FALSE]
+}
+# Add opportunities found outside the s4 queue (hand-checked rows, verified s5 leads). `rows` has the s4
+# columns (opp_id, class, status, track, why, weakest_dimension, ...); decision and item_id are filled in.
+# Refuses an opp_id already in the ledger or in this week's s4 parts unless update = TRUE. When s4 is
+# already closed it is re-opened and re-closed so the ledger is updated; otherwise the rows join the next close.
+jw_s4_extra <- function(rows, week = jw_week_id(), root = jw_root(), update = FALSE) {
+  stopifnot(is.data.frame(rows), nrow(rows) > 0, "opp_id" %in% names(rows), !anyNA(rows$opp_id), !anyDuplicated(rows$opp_id))
+  rows$decision <- "extra"
+  if (is.null(rows$item_id)) rows$item_id <- paste0("x-", rows$opp_id)
+  known <- intersect(rows$opp_id, c(jw_ledger_read(root)$opp_id, jw_parts_read("s4", week, root)$opp_id))
+  if (length(known) && !update)
+    stop("opp_id already decided or in the ledger: ", paste(known, collapse = ", "),
+         " (see jw_ledger_find(); update = TRUE refreshes it)", call. = FALSE)
+  jw_part_write(rows, "s4", week, root)
+  rd <- jw_run_dir(week, root)
+  if (.stage_status(jw_manifest_read(rd), "s4") != "done") return(invisible(NULL))
+  jw_stage_begin("s4", week, root)
+  invisible(jw_stage_close("s4", week, root, note = paste("extra", paste(rows$opp_id, collapse = ","))))
+}
+# One-time move of the pre-pipeline state/opportunities.tsv into the ledger. Existing ledger rows win; rows
+# without a valid class or status are skipped and counted. The tsv is renamed, never deleted.
+jw_ledger_import_tsv <- function(root = jw_root()) {
+  f <- file.path(root, "state", "opportunities.tsv")
+  if (!file.exists(f)) return(invisible(c(imported = 0L, skipped = 0L)))
+  old <- utils::read.delim(f, stringsAsFactors = FALSE, na.strings = c("", "NA"), colClasses = "character")
+  en <- jw_enums; ok <- old$class %in% en$class & old$status %in% en$status & !is.na(old$opp_id)
+  wk <- function(x) ifelse(is.na(x), NA_character_, vapply(x, function(d) jw_week_id(as.Date(substr(d, 1, 10))), ""))
+  new <- data.frame(opp_id = old$opp_id, url = old$url, employer = old$employer, title = old$title, country = old$country,
+                    track = old$track, contract = old$contract, deadline = suppressWarnings(as.Date(old$deadline)),
+                    class = old$class, status = old$status, first_week = wk(old$first_seen), last_week = wk(old$last_seen),
+                    notes = old$notes, stringsAsFactors = FALSE)[ok, , drop = FALSE]
+  cur <- jw_ledger_read(root); new <- new[!new$opp_id %in% cur$opp_id, , drop = FALSE]
+  jw_write_parquet(rbind(cur, new[, names(cur)]), jw_ledger_path(root), jw_contracts()$ledger$schema)
+  file.rename(f, paste0(f, ".imported"))
+  invisible(c(imported = nrow(new), skipped = sum(!ok)))
 }
 
 # ---- status: what runs next ------------------------------------------------------------------------

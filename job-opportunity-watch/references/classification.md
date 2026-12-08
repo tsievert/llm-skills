@@ -13,7 +13,7 @@
 - [Fallback defaults (only where the profile is silent)](#fallback-defaults-only-where-the-profile-is-silent)
 - [Stretch versus mismatch (examples for method judgement)](#stretch-versus-mismatch-examples-for-method-judgement)
 - [Deduplication](#deduplication)
-- [Columns of `state/opportunities.tsv`](#columns-of-stateopportunitiestsv)
+- [Ledger columns](#ledger-columns)
 
 ## Fields to verify and record (per opportunity)
 
@@ -111,7 +111,7 @@ usually higher yield than a broad aggregator's category pages.
   working groups, networks, conferences, awards. Roster registration does not guarantee paid work. Never
   rank unpaid items against salaried employment.
 
-The `track` column in `opportunities.tsv` takes `primary`, `fellowship`, `supplementary`.
+The `track` column of the ledger takes `primary`, `fellowship`, `supplementary`.
 
 ## Evidence order
 
@@ -140,9 +140,10 @@ this list.
 One underlying opportunity is one ledger row (employer, title, reference number, project, location,
 deadline). Keep the other links as evidence in `source_ids` and `notes`.
 
-## Columns of `state/opportunities.tsv`
+## Ledger columns
 
-`opp_id` (short stable id you choose, e.g. employer-slug plus reference), `url`, `source_ids`, `employer`,
-`title`, `country`, `ref_no`, `track`, `contract`, `deadline`, `class`, `status`, `evidence`,
-`first_seen`, `last_seen`, `notes`. `jw_opp_upsert()` fills the seen dates and keeps non-empty old values
-when a new row leaves a field blank.
+The cross-week ledger is `<data>/opportunities.parquet` (nothing else holds opportunities). Columns: `opp_id` (short
+stable id you choose, e.g. employer slug plus reference), `url`, `employer`, `title`, `country`, `track`, `contract`,
+`deadline` (NA when none is stated; never a placeholder date), `class`, `status`, `first_week`, `last_week`, `notes`.
+`jw_stage_close("s4")` upserts it and keeps non-empty old values when a new row leaves a field blank.
+Look an opportunity up with `jw_ledger_find(employer, title)` before calling it new.

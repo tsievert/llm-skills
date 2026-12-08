@@ -1,4 +1,4 @@
-# jw_state.R -- state files, diff and audit, the opportunities ledger, and the headless (no-model) run.
+# jw_state.R -- state files, diff and audit, and the headless (no-model) run.
 # Loaded by jobwatch.R.
 
 # Merges a probe into state/: sources.tsv, anchors_seen.tsv, runs.tsv. Returns the review queue
@@ -74,36 +74,6 @@ jw_source_health <- function(min_fail = 3) {
   s$consec_fail <- as.integer(s$consec_fail)
   s[which(s$consec_fail >= min_fail | s$status %in% c("ok_js_suspect", "blocked")),
     c("n", "url", "status", "consec_fail", "note")]
-}
-
-jw_opp_cols <- c("opp_id", "url", "source_ids", "employer", "title", "country", "ref_no", "track",
-  "contract", "deadline", "class", "status", "evidence", "first_seen", "last_seen", "notes")
-
-# Upsert rows; match on opp_id. `rows` is a data.frame with any subset of jw_opp_cols.
-jw_opp_upsert <- function(rows) {
-  now <- jw_now()
-  cur <- .tsv_read(jw_state("opportunities.tsv"))
-  for (cn in setdiff(jw_opp_cols, names(rows))) rows[[cn]] <- NA_character_
-  rows <- rows[, jw_opp_cols]; rows[] <- lapply(rows, as.character)
-  rows$last_seen <- now
-  if (is.null(cur)) { rows$first_seen <- .na0(rows$first_seen, now); .tsv_write(rows, jw_state("opportunities.tsv")); return(invisible(rows)) }
-  for (cn in setdiff(jw_opp_cols, names(cur))) cur[[cn]] <- NA_character_
-  for (i in seq_len(nrow(rows))) {
-    m <- match(rows$opp_id[i], cur$opp_id)
-    if (is.na(m)) { rows$first_seen[i] <- .na0(rows$first_seen[i], now); cur <- rbind(cur[, jw_opp_cols], rows[i, ]) }
-    else for (cn in setdiff(jw_opp_cols, "first_seen")) if (!is.na(rows[[cn]][i])) cur[[cn]][m] <- rows[[cn]][i]
-  }
-  .tsv_write(cur[, jw_opp_cols], jw_state("opportunities.tsv")); invisible(cur)
-}
-
-# Mark opportunities whose deadline (ISO date) has passed and status is still open-like.
-jw_opp_expire <- function(today = Sys.Date()) {
-  o <- .tsv_read(jw_state("opportunities.tsv")); if (is.null(o)) return(invisible(NULL))
-  d <- suppressWarnings(as.Date(o$deadline))
-  open <- o$status %in% c("Verified open", "Probably open", "Deadline conflict")
-  hit <- which(!is.na(d) & d < today & open)
-  if (length(hit)) { o$status[hit] <- "Expired"; .tsv_write(o, jw_state("opportunities.tsv")) }
-  o[hit, c("opp_id", "title", "employer", "deadline")]
 }
 
 # Suitable for a scheduler (Task Scheduler / cron) via scripts/run_probe.R. Triage and verification

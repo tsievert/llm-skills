@@ -19,7 +19,7 @@
   state/
     sources.tsv             one row per unique link: status, hash, consecutive failures
     anchors_seen.tsv        every candidate link ever seen, with first_seen
-    opportunities.tsv       verified opportunities (written by the assistant)
+    (opportunities live in <data-folder>/opportunities.parquet, written when s4 closes)
     runs.tsv                one row per run: counts for the audit trail
     social_tags.tsv         hashtag/search-term ledger per platform (stage s5, see stage-s5-discover.md)
   digests/<date>.md         output of the headless run
@@ -87,17 +87,19 @@ skill files.
 | `jw_links.R` | links file: read, keys, search links, add/replace/enable/convert, confirmed write |
 | `jw_sources.R` | sitemap, feed, Google Sheet, JSON endpoint and JSON-LD extractors, endpoint discovery |
 | `jw_probe.R` | title classification, robots.txt, probe of one link and of all links, route suggestions |
-| `jw_state.R` | save run, audit, due, source health, opportunities ledger, headless run |
+| `jw_state.R` | save run, audit, due, source health, headless run |
 | `jw_replace.R` | replacement finder for dead links |
 | `jw_social.R` | social-search tag ledger |
 
 The preflight warns (`script_layout`) when a `jw_*.R` file is not loaded by `jobwatch.R`, is missing, or exceeds
 400 lines. Load with `source()`; for `sys.source()` set `options(jobwatch.scripts = "<skill-dir>/scripts")` first.
 
-`jw_read_links`, `jw_probe`, `jw_save_run`, `jw_audit`, `jw_due`, `jw_source_health`, `jw_opp_upsert`,
-`jw_opp_expire`, `jw_add_link`, `jw_replace_link`, `jw_convert_links_txt`, `jw_find_replacement`,
+`jw_read_links`, `jw_probe`, `jw_save_run`, `jw_audit`, `jw_due`, `jw_source_health`,
+`jw_add_link`, `jw_replace_link`, `jw_convert_links_txt`, `jw_find_replacement`,
 `jw_write_confirmed`, `jw_headless`, `jw_tags_read`, `jw_tags_record`, `jw_tags_review`, `jw_tags_set_status`. Read the file header and the comments
 above each function; they are short.
+
+The cross-week ledger functions (`jw_ledger_find`, `jw_s4_extra`, `jw_ledger_import_tsv`) are in `scripts/pipeline/jw_pipeline.R`. An older data folder with `state/opportunities.tsv` runs `jw_ledger_import_tsv()` once; the tsv is renamed, not deleted. Loading the pipeline scripts after sibling skills can print masking messages and "built under" package warnings; they are harmless, but a session object named like a pipeline or dplyr function can shadow it, so remove stray objects of that name.
 
 If a long session already has an older copy of one of these functions loaded from an earlier stage's
 `source()`, re-loading the skill through its documented entry point does not refresh it — the stale
