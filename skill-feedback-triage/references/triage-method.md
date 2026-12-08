@@ -47,12 +47,12 @@ patches from earlier runs it carries (`git log -p -- <file>`). Results go in the
 
 ## Large inbox (more than about 20 actionable entries)
 
-The target scan, research rows and patch gate per issue do not fit in one turn. Group the entries into issues and show
-a **provisional** table: one row per issue, outcomes capped at `park` or `needs-info`, research column "pending",
-no edits proposed as final. Let the user pick a subset (the `AskUser` tool suits this); run the full gates only for
-those issues, show their **final table and get approval before any edit** (a patch-gate result alone is not the
-table), and leave the rest untouched in the inbox (no dispositions, no watermark)
-for a later run. Keep the provisional rows keyed by `L$key` (file, skill, title). `parked_recheck`, `target_scan` and
+The target scan, research and patch gate per issue do not fit in one turn. Group the entries into issues and show
+a **ranking, not a decision**: one row per issue with reports, recurrence, target churn and a proposed tier, no
+outcomes. Let the user pick a subset (the `AskUser` tool suits this); run the full research (tier B where it applies),
+`ledger_check()` and the gates for those issues, show their **final table and get approval before any edit** (a
+patch-gate result alone is not the table), and leave the rest untouched in the inbox (no dispositions, no watermark)
+for a later run. Key the ranking rows by `L$key` (file, skill, title). `parked_recheck`, `target_scan` and
 `patch_gate` run only for the chosen subset.
 
 ## Patch gate (required before the table)
@@ -91,9 +91,8 @@ look, then judge.
   the budget moves something else out in the same change. A file already over 12 KB must shrink by at least
   what the change adds; if it is still over after one round of moving text out, propose a `rework` of that file
   instead of trimming again.
-- **Ledger timing for entry-only evidence.** A one-line-per-issue ledger table (issue, check done or not
-  possible, outcome) satisfies gate 1 and may be written after the table is approved but before any edit; show
-  the table with "research row pending" for those issues. A real reproduction still goes in its own row.
+- **Ledger timing.** Ledger rows are written in the same turn as the research, before the table; the table never
+  shows "pending". A real reproduction goes in its own row.
 - **Malformed entry files.** Correct the `type` (or other field) in the work copy and in the original under
   `~/.posit/lessons/inbox/` with bash, before archiving, so the archived file is valid; state it in the table.
 - **Normalise line endings before linting.** After edit-tool or `sed` changes, run `fix_eol()` (from

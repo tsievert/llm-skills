@@ -6,12 +6,21 @@ Research checklist (per issue), new-skill suggestions, reproducing, upstream che
 load, measuring the loop, re-checking parked entries. The decision rules (evidence thresholds, target scan,
 patch gate, fix ladder, where a change goes) are in [triage-method.md](triage-method.md).
 
-## Research checklist (required per issue before the table)
+## Research (required per issue before the table)
 
-Every issue that could end as `fix` or `add-note` needs a research row in the ledger
-(`research/<skill-or-topic>-ledger.md`; start from `assets/research-ledger-template.md`). The table
-shows the row as a "research" column. No row means the outcome is `park` or `needs-info`. A row
-records, each with a status (done, not applicable with a reason, not possible with a reason):
+Every issue needs a finished research row in the ledger (`research/<skill-or-topic>-ledger.md`; start from
+`assets/research-ledger-template.md`), shown as the table's "research" column (tier and result). Research
+comes first and the outcome follows from it: `park` or `needs-info` is valid only with a recorded finding
+(what was checked, what it showed), never "pending". `ledger_check()` (`scripts/ledger_check.R`) stops when a
+row is missing, says pending, or lacks a tier or a tier B check.
+
+- **Tier A (every issue):** items 5 and 6 below, one cheap reproduction when the entry names a failing script,
+  link or URL, and the recurrence check from the target scan.
+- **Tier B (full checklist, items 1 to 6):** an issue that recurs after an earlier fix, lands on fix-ladder rung 3
+  or higher, targets a file flagged by `usage_churn_table()` or `patch_gate()`, or has 2 or more reports.
+  Items 3 and 4 may be marked not applicable with a reason.
+
+A row records, each with a status (done, not applicable with a reason, not possible with a reason):
 
 1. Reproduction on a small synthetic example, or why not (needs data, cluster, GPU).
 2. Upstream: package NEWS or docs, issue tracker, for any claim about a package's behaviour.

@@ -18,6 +18,7 @@ Generic wording only (public repo). Created <date>. Append new rounds as dated s
 ## 2. Round <date>: <issue>
 
 Entries covered: <entry numbers (valid for one run only) with file, skill and title>. Outcome proposed: fix / add-note / park / needs-info.
+Tier: A / B (B: recurrence, rung 3+, churned target or 2+ reports; see `references/triage-checks.md`).
 
 ### Checklist
 

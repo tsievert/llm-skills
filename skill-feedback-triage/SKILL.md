@@ -27,9 +27,9 @@ Files from other machines go into the same `inbox` copy (names do not collide).
 
 ## Gates (the table is not shown without these)
 
-1. **Research row per issue.** Every issue that could end as `fix` or `add-note` has a recorded research row
-   (reproduction, upstream, CRAN, OpenAlex for method claims, skill text read) in a ledger under `research/`,
-   shown as a column in the table. No row: the outcome is `park` or `needs-info`, never `fix`.
+1. **Research done before the table.** Every issue has a finished ledger row (tier A or B plus result, never
+   "pending") under `research/`; tier B for recurrences, rung 3+, churned targets or 2+ reports
+   ([triage-checks.md](references/triage-checks.md)). `park` or `needs-info` needs a recorded finding.
 2. **Placement.** A fix carries no provenance ("reported once", dates), a one-project finding goes to a
    `references/` file, and a small fix replaces or merges with existing text. This keeps routine fixes small; it
    does not limit a `rework` (gate 4).
@@ -71,8 +71,8 @@ Files from other machines go into the same `inbox` copy (names do not collide).
    [references/triage-method.md](references/triage-method.md) (recent edits, other entries naming it, recurring
    closures) and read the whole file. Every run also show the top five of `usage_churn_table()`
    (`scripts/churn.R`, ranked by commits since the last rework in `references/rework-log.tsv`).
-   Treat every entry as a hypothesis: run the research checklist (`triage-checks.md`) per issue and record it in the
-   ledger ([assets/research-ledger-template.md](assets/research-ledger-template.md)). Reproduce a `bug` or `missing-guidance` entry
+   Treat every entry as a hypothesis: run the tiered research (`triage-checks.md`) per issue, record it in the
+   ledger ([template](assets/research-ledger-template.md)) and pass `ledger_check()` (`scripts/ledger_check.R`). Reproduce a `bug` or `missing-guidance` entry
    naming a failing script, link or URL with one cheap test before parking or rejecting it. Grep the named skill and `HISTORY.md` for the entry's
    key terms, then read the target section: an already-applied `suggested-change` is `already-present`; an entry
    about a built-in skill with no folder here (for example `quarto-authoring`) is `reject`.
@@ -91,7 +91,7 @@ Files from other machines go into the same `inbox` copy (names do not collide).
    target deferred before gets the `rework` first; deferring again is the user's explicit choice (`triage-method.md`).
 5. **Show the triage table and ask.** One row per issue, not per entry, listing its entry numbers
    (`L$n`) so the outcome column can be built from them. Columns: issue, entries, skills, reports
-   (projects), research (ledger row and checklist result), proposed outcome and change, fix-ladder rung,
+   (projects), research (tier, result), proposed outcome and change, fix-ladder rung,
    alternative considered (one broader option and why not), patch-gate verdict, target file and
    size after the change. Wait for the user's choice
    (the `AskUser` tool suits batches) before editing any skill. If the run is postponed, save the proposed outcomes
