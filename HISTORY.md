@@ -1602,3 +1602,5 @@ First use of the `rework` gate from `skill-feedback-triage`. The 1103-line, 66-f
 
 - Outcomes: 5 already-present (pseudo-skill rows, keyless GitHub search limits, disposition counts, write overwrite), 1 add-note (pointer pages in `job-opportunity-watch/references/portal-quirks.md`, rework gate deferred), 6 parked (failed-link report candidates, minimal DLC project dict, repeated use-case entries, two triage process nits), 6 rejected (project helper calls, tool slips, guessed doc URLs). One entry has a malformed type and was left in the inbox.
 - Dispositions recorded and the ledger copied back; no watermark and no files moved yet. Checks: lint clean for the one edited skill. Ledger: `research/lessons-triage-2026-12-08e-ledger.md`.
+
+- Archived the 2026-12-08 triage runs (subsets c, d, e): all 50 inbox files kept (each holds parked entries, so nothing moved to `processed/`, as expected), watermark set to 2026-12-08T14:07:16, ledger copied back, work folder moved to scratch.
