@@ -143,3 +143,25 @@ Changes: new `gam-mgcv/references/coverage-simulation.md`; scattered bullets in 
 `gam-mgcv/SKILL.md` "Reporting". The old "fewer than about 30 replicates" rule was replaced by "report the Monte Carlo SE" (no safe count).
 Not done: Burton et al. 2006 and STRESS not read; driver-design bullets remain single-report. Checks: lint_skills, check_skill_links clean;
 skills-ref validate gam-mgcv valid; check_skill_clashes not rerun (no description change). Open items O6 closed, O7 closed by this change.
+
+## Rework 2026-12-08: SKILL.md and sz-smooths.md
+
+Design problem: version-stamped one-project findings accreted; SKILL.md (15.1 KB) repeated sz-smooths.md and gratia advice that belongs to gam-interpretation; sz-smooths.md (19.1 KB) mixed basics, one-project results, helper code and issue tables. New shape: SKILL.md 12.6 KB; sz-smooths.md 10 KB (basics, traps, comparison, plotting); new sz-k-and-contrasts.md 7.6 KB (k audit, one-project notes, helper, differences, derivatives); gratia version differences moved to resources.md. Cross-reference in gam-interpretation updated.
+
+Sources checked: agentskills.io/specification (SKILL.md under 500 lines and about 5000 tokens, reference files focused, one level deep). CRAN: mgcv 1.9-5 and gratia 0.12.1 current and installed.
+
+Re-runs (synthetic, mgcv 1.9-5, gratia 0.12.1):
+
+| Claim | Result |
+|---|---|
+| one smoothing parameter per level; `id = 1` gives one | reproduced |
+| `k.check()` NA k-index for sz term | reproduced |
+| `difference_smooths()` errors on sz (subscript out of bounds) | reproduced |
+| `conditional_differences(by, condition)` works; matches helper estimate at first grid point | reproduced |
+| character factor error; `+ fac` aliased (0 NA coefficients here, dummies kept as coefficients: not tested further); unseen level warning | error and warning reproduced; aliasing statement not re-checked |
+| level order changes fit (trap 10) | NOT reproduced: two re-runs gave ~1e-14 with select = FALSE (gam and bam) and ~0.02 (outcome SD 1.2) with select = TRUE; text weakened to a hypothesis |
+
+Moved, not reproduced: 2 x 2 +/-1 interaction recipe, split-half k stability, bootstrap-SD notes, between-unit covariate note (labelled one project).
+Rule inventory: see conversation of 2026-12-08 (SKILL.md S1-S18, sz-smooths Z1-Z15); every keep/merge rule is findable in the new files.
+Deferred: ncv-and-bam-notes.md (no TOC), gamlss-and-extra-families.md, smooths-and-families.md, hgam-and-random-effects.md, resources.md.
+Not tested: SKILL.md still 12.6 KB (over the 12 KB soft budget); no live trigger or task test.

@@ -20,6 +20,13 @@ Gavin L. Simpson (Aarhus University) is the author of gratia and publishes tutor
 - Introductory GAM talks and course materials are linked from the physalia repo and from https://github.com/eco4cast/Statistical-Methods-Seminar-Series (folder `simpson-gams`).
 - Paper: Simpson (2018), Modelling palaeoecological time series using generalised additive models.
 
+## gratia version differences
+
+- 0.11.x renamed the sampling arguments (`n` became `n_draws`) and deprecated `evaluate_smooth()`.
+- 0.12 deprecated the colour arguments of `draw()` and `grouped_by`, replaced `fixef()` with `fixed_effects()`, and requires R >= 4.4.0, mgcv >= 1.9-4 and ggplot2 >= 4.0.3.
+- 0.12 `appraise()` switches to scalable plots from 10,000 observations, uses simulation reference bands for `tw()`/`Tweedie()` models, can show a posterior predictive check (`ppcheck = TRUE`), and `dharma_residuals()` needs no DHARMa. Surrogate residuals exist for `ocat()` and `multinom()` fits (changelog).
+- `conditional_differences()` is absent in 0.11.2.10 and present from 0.11.2-64.
+
 ## mgcv documentation
 
 - Help pages: `?gam`, `?gam.models`, `?smooth.terms`, `?choose.k`, `?gam.check`, `?k.check`, `?concurvity`, `?random.effects`, `?family.mgcv`, `?bam`, `?mgcv.FAQ`, `?predict.gam`.

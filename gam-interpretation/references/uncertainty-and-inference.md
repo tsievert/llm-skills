@@ -73,7 +73,7 @@ By default intervals are conditional on the estimated smoothing parameters. `unc
 
 Two distinct questions:
 
-1. Do the whole expected responses differ? Contrast whole-model predictions (including parametric group effects). gratia: `conditional_differences()` where installed; otherwise a linear-combination contrast from the `lpmatrix` with the joint coefficient covariance (see the `sz_difference()` helper in `gam-mgcv/references/sz-smooths.md`).
+1. Do the whole expected responses differ? Contrast whole-model predictions (including parametric group effects). gratia: `conditional_differences()` where installed; otherwise a linear-combination contrast from the `lpmatrix` with the joint coefficient covariance (see the `sz_difference()` helper in `gam-mgcv/references/sz-k-and-contrasts.md`).
 2. Do the centred smooth shapes differ? `difference_smooths()` compares smooths with parametric effects omitted by default (`group_means = TRUE` adds the group means). A clear difference in expected response need not mean a clear difference in smooth shape, and vice versa (gratia prediction-comparisons article). Since 0.12 it can also give simultaneous intervals for the differences (`interval = "simultaneous"`, separately for each pair of levels) and differences of derivatives (`order`, `focal`), with intervals that keep the covariance between the two smooths. For the same smooth in two different models, `compare_smooths()` is available; that compares model fits, not groups.
 
 Rules:
