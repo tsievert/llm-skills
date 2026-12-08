@@ -32,6 +32,8 @@ python scripts/kpms_summarise_results.py proj/run1/results.h5 --out summary --fp
 
 `--min-bout-frames` / `min_bout_frames` drops very short bouts. That makes the sequence discontinuous, so report it. Default keeps everything.
 
+**Which export for R.** For group analyses use the three tables above (`kpms_results.R`, or the Python script's CSVs): they carry one row per recording and syllable or bout, ready to join to metadata on `recording` (section 2). `save_results_as_csv` writes one CSV per recording with frame-level columns and no metadata: use it only when you need frame-level data, and bind the files with the recording name as a column first. `compute_stats_df` output is a separate source with different definitions (see above).
+
 ## 2. Metadata join (do this deliberately)
 
 `recording` is the file name without extension (or `<file>_<individual>` for multi-animal DLC). Build a metadata table with one row per recording: animal ID, group or treatment, session/day, arena, camera, duration, and anything that could confound (time of day, batch). Then:

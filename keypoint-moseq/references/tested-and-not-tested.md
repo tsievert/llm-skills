@@ -8,3 +8,9 @@ kpms 0.8.8 (2026-12-06, Windows, uv venv Python 3.12, jax 0.12.1, jax-moseq 0.3.
 Syllable split recipe (kpms maintainer Slack answer, 2026-12-08): run on 0.8.8 (CPU, synthetic data) with and without `apply_syllable_mapping` renumbering; labels split as expected, `compute_moseq_df`/`compute_stats_df` ran. Not run: real data, grid movies of the halves, `location_aware=True`.
 
 Read and run log (moved from SKILL.md): release notes for 0.8.5 and 0.8.6 read 2026-11-09, 0.8.7 read 2026-11-19 (cache-folder fix only, not run locally); 0.8.6 headless fit and both readers run locally 2026-11-09 (CPU, synthetic data). FAQ, modeling tutorial and all release notes through 0.8.7 re-read 2026-11-20 (no newer release at the time); 0.8.8 notes read 2026-12-06 (jax-moseq 0.3.12 float32 syllable-count fix); 0.8.8 smoke test run locally 2026-12-06 (CPU, synthetic data); local runs: 0.8.3, 0.8.4, 0.8.6 and 0.8.8.
+
+## Pipeline findings from earlier test runs (moved from the workflow reference)
+
+- 0.8.3 re-run (CPU, synthetic data): fresh fit, resume and extraction work unchanged. On resume `load_checkpoint` returns a numpy int that broke the script's JSON summary; fixed with `int()`. In a script `check_nan_proportions` prints a Styler repr, not the table, so read NaN fractions another way (for example from `coordinates`) when it matters; it no longer fails under pandas 3.
+- 0.8.3 loader test (2026-10-29, synthetic multi-animal DLC csv, 2 individuals, 3 files): `_filtered` copies are skipped by default and a glob such as `ma/*_filtered.csv` loads them; `-1` placeholders become NaN; an individual with no keypoints in any frame is dropped (the other individual of that file still loads); keys are `<file>_<individual>`; the fit script ran on the result (5 recordings).
+- Not run on 0.8.3: SLEAP/Lightning Pose loaders, DLC `.h5`/`.hdf5` and 3D files, `check_videos`, grid movies, `apply_model`, GPU.
