@@ -1,9 +1,10 @@
 # Work copy of the inbox
 
 The assistant's R session is blocked from paths outside the project, so copy the inbox into a git-ignored folder
-first with bash (lesson text is then never committed). Never `rm -rf` here: the permission layer blocks deletes of
-content the assistant did not create, and a blocked command cancels the whole block it is in. Move an old copy
-aside instead.
+first with bash (lesson text is then never committed). Never `rm -rf` anything here, in hand-off notes or in
+pasted command blocks: the permission layer blocks deletes of content the assistant did not create, and a blocked
+command cancels the whole block it is in. Move an old copy aside instead, and put any deletion or move in its
+own command.
 
 ```bash
 # a leftover copy re-triages already archived files, so move it out of the way
@@ -20,5 +21,3 @@ The R session cannot write to the system scratch directory either; any file R mu
 Remove the work copy once the run is archived the same way: `mv .posit/assistant/lessons-work "$PA_SCRATCH_DIR/lessons-work-done"`, in its own command, which leaves the project clean. Variant-named leftovers (for example `lessons-work2`) are not touched by the first command: check what they contain, then move them only with the user's approval.
 
 The ledger copy-back (`cp .posit/assistant/lessons-work/dispositions.tsv ~/.posit/lessons/dispositions.tsv`) must use bash: `file.copy()` from the R session is blocked. A recheck after archiving needs a fresh work copy first (the folder is moved away at archive time; copy the dispositions in again).
-
-Hand-off notes and pasted command blocks follow the same rule: no `rm -rf` of an existing folder, and any deletion or move in its own command.

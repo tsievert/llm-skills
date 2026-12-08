@@ -1,6 +1,6 @@
 # Rework: restructuring instead of patching
 
-Contents: when to use it, gate, steps, what to record, verification.
+Contents: when to use it, why a gate, steps, scripts, verify, limits.
 
 A `rework` is an outcome for a target (section, reference file, script or mechanism) whose design is the
 problem: repeated small patches, a recurring issue after a text fix, contradictions, or a topic with three
@@ -20,23 +20,28 @@ therefore makes the rule list and the rationale explicit before anything is dele
 2. **Rule inventory.** List every rule, caveat and example in the target as a numbered table: rule, why it
    exists (entry, ledger row or commit if known, else "unknown"), keep / merge / move / drop.
    "Unknown" rationale means keep or move to a reference, not drop, unless the rule is clearly wrong.
-   For a script, also list non-function top-level objects (regex vectors, column lists) and stateful
-   objects (environments, options) separately, since a split can break load order or duplicate state.
-   Count name references with lookarounds (`(?<![A-Za-z0-9_.])name(?![A-Za-z0-9_.])`, `perl = TRUE`), not
-   `\b`: a word boundary never matches before a dot, so dot-prefixed helpers look unused.
-   Save an original copy for before/after comparison with `bash` into the git-ignored `tmp-examples/`;
-   the R session cannot read or write the system scratch directory.
+   Save an original copy for before/after comparison with `bash` into the git-ignored `tmp-examples/`
+   (the R session cannot read or write the system scratch directory); delete the named files afterwards with
+   `rm -f` (only `rm -rf` of folders is blocked).
 3. **Name the underlying design problem** (one sentence) and the new shape (headings, decision table,
    checklist, script, lint check). Prefer the higher rungs of the fix ladder in `triage-method.md`.
 4. **Net size does not grow** for a SKILL.md; detail moves to `references/`, never into more SKILL.md lines.
+   Record `file.size("<skill>/SKILL.md")` before the first edit and compare after the last (an added pointer
+   line is enough to break the rule).
 5. **Show the user** the inventory table and the new shape before editing; approving a `rework` row in the triage
    table covers the decision to rework, and the inventory and new shape are still shown and confirmed (the
    triage table itself or `AskUser`) before the first edit.
 6. **Write the new text** without provenance. Put the rule inventory and rationale in the ledger under
    `research/`, not in the skill.
+7. **Cover the whole skill**, not only the file that triggered it: run `usage_churn_files(skill)`
+   (`scripts/churn.R`) and list every `candidate` file in the inventory as keep, rework now or defer with a reason.
 
-Cover the whole skill, not only the file that triggered it: run `usage_churn_files(skill)` (`scripts/churn.R`) and
-list every `candidate` file in the inventory as keep, rework now or defer with a reason.
+## Scripts
+
+For a script, also list non-function top-level objects (regex vectors, column lists) and stateful objects
+(environments, options) separately, since a split can break load order or duplicate state. Count name
+references with lookarounds (`(?<![A-Za-z0-9_.])name(?![A-Za-z0-9_.])`, `perl = TRUE`), not `\b`: a word
+boundary never matches before a dot, so dot-prefixed helpers look unused.
 
 ## Verify
 
@@ -53,6 +58,3 @@ Per the standing rule, do not call it ready while errors remain.
 
 At most one or two reworks per triage run; choose by churn and recurrence, and let the user decide. A rework
 is more research and more tokens than a patch, which is the point: it replaces several future patches.
-
-Net-size check for step 4: record `file.size("<skill>/SKILL.md")` before the first edit and compare after the last
-(an added pointer line is enough to break the rule).
