@@ -11,6 +11,7 @@
 - [Checking the fit](#checking-the-fit)
 - [Applying a fitted model to new recordings](#applying-a-fitted-model-to-new-recordings)
 - [Advanced options (from the docs, none run here)](#advanced-options-from-the-docs-none-run-here)
+- [Splitting one syllable by velocity after fitting](#splitting-one-syllable-by-velocity-after-fitting)
 - [Data requirements (FAQ)](#data-requirements-faq)
 
 Source: kpms stable docs (modeling tutorial for notebook version "0.8", FAQs, advanced topics, analysis) re-read 2026-10-29 against 0.8.3, plus runs on 0.6.6, 0.8.0 and (2026-10-29, scripts, CPU) 0.8.3. Re-check against the installed version. Since 0.8.0 the tutorial passes `metadata=metadata` to `init_model` and `**config()` (so `fps`) to `fit_model`, validates videos with `check_videos`, and starts with `kpms.check_installation(notebook_version="0.8")`. `scripts/kpms_headless_fit.py` passes `metadata=` and `fps=` (needs >= 0.8.0). Research record: `research/keypoint-moseq-ledger.md` in the llm-skills repo.
@@ -173,6 +174,51 @@ Load the checkpoint, load and outlier-filter new keypoints, `format_data`, then 
 - Merging similar syllables (documented under Advanced topics in the docs; there is a merge function): `kpms.generate_syllable_mapping(results, [[1,3],[4,5]])`, then `kpms.apply_syllable_mapping(results, mapping)` to get new results, and `save_hdf5` to a new file (docs name `results_merged.h5`; grid movies and trajectory plots can be regenerated into separate `_merged` folders). Keep the original and report the merge rule. The docs do not say how merged IDs are numbered or mention `label_syllables` (reading the source suggests groups are renumbered contiguously by decreasing summed frequency and other fields such as `latent_state` are copied unchanged; unverified), so check the IDs after merging and name syllables after merging. Decide merges from grid movies made from the real video (keypoints-only movies can mislead), and keep unsure syllables unmerged.
 - Location-aware modelling (`location_aware=True`): experimental, not tested in the paper.
 - Memory: 0.8.6 fits in float32 and picks the segment count from a pre-fit memory check, so try a plain fit first. Manual fallbacks (older advice, not re-measured on 0.8.6): `parallel_message_passing=False` (about 4-6 times less memory, slower; the FAQ now lists `parallel_message_passing=True` only as a NaN remedy, on by default on GPU), `set_mixed_map_iters(n)`; `set_mixed_map_gpus(n)` is still in the FAQ for multi-GPU on Linux (from source reading, tested only on 2 fake CPU devices via `XLA_FLAGS=--xla_force_host_platform_device_count=2`, not on a GPU: it stores a global and the mapped step uses `pmap` per device when n is above 1; check `jax.device_count()` first and read peak memory per device, since device 0 alone under-reports; the gain in the memory ceiling is untested); or fit on a subset and `apply_model` to the rest.
+
+## Splitting one syllable by velocity after fitting
+
+Use when one syllable visibly covers two behaviours (for example slow and fast locomotion) that a velocity cut separates. Source: a kpms maintainer's answer in the official kpms Slack (2026-12, pasted by the user, paraphrased here); run on 0.8.8 on synthetic data only (CPU, 2026-12-08), not on real data or with grid movies.
+
+1. **Preferred if the model is not yet deep into analysis:** refit with `location_aware=True`, which uses velocity and angular velocity when finding syllables (experimental, untested here, see Advanced options).
+2. **Post hoc relabelling** changes only the labels in `results.h5`. The AR parameters of the model are not changed, so use it for group analysis of usage, durations and transitions, not for analysing the dynamics of each half; for that refit.
+
+```python
+import os
+import numpy as np
+import keypoint_moseq as kpms
+
+syllable = 5      # syllable to split
+threshold = 100   # mean centroid speed over the instance, in px/s (calibration dependent)
+split_name = model_name + "_split"
+
+results = kpms.load_results(project_dir, model_name)
+fps = kpms.load_config(project_dir)["fps"]
+new_syllable = max(r["syllable"].max() for r in results.values()) + 1
+
+for r in results.values():
+    s = r["syllable"]
+    velocity = np.r_[0, np.linalg.norm(np.diff(r["centroid"], axis=0), axis=1) * fps]
+    onsets = np.r_[0, np.flatnonzero(np.diff(s)) + 1]
+    offsets = np.r_[onsets[1:], len(s)]
+    for on, off in zip(onsets, offsets):
+        if s[on] == syllable and velocity[on:off].mean() > threshold:
+            s[on:off] = new_syllable
+
+os.makedirs(os.path.join(project_dir, split_name))
+kpms.save_hdf5(os.path.join(project_dir, split_name, "results.h5"), results)
+```
+
+Then set `model_name = split_name`, reload `results`, and rerun the grid-movie and analysis steps; everything reading `project_dir/<model_name>/results.h5` treats the halves as two syllables.
+
+Optional, before `save_hdf5`: `mapping = kpms.generate_syllable_mapping(results, [])` and `results = kpms.apply_syllable_mapping(results, mapping)` renumbers all syllables by frequency (`mapping[syllable]` and `mapping[new_syllable]` give the two halves' new IDs). This changes other IDs too, so names given earlier no longer match.
+
+Checks and cautions (the first four observed on 0.8.8, synthetic data):
+- `results.h5` holds `centroid`, `heading`, `latent_state`, `syllable` per recording, so the velocity uses `centroid` in the units of the input keypoints (pixels unless calibrated, so convert the threshold: px/s depends on camera setup).
+- Without renumbering, only the split syllable's frames changed (7561 frames became 2022 + 5539; all other labels and the total frame count identical). With renumbering the halves got IDs by frequency (the larger half became 0).
+- `compute_moseq_df` and `compute_stats_df` ran on the split folder; the syllable count rose by one.
+- `os.makedirs` raises if the folder exists and `save_hdf5` asserts that the file does not exist (`exist_ok=True` allows overwriting), so rerunning the snippet fails the second time; delete the folder or pass `exist_ok=True` deliberately. Keep the original folder untouched.
+- Choose the threshold from data (a histogram of mean instance speeds for that syllable; a bimodal histogram supports the split) before looking at group differences, and report it as a post hoc relabelling rule in the provenance. Check both halves in grid movies from real video.
+- Instances are split whole: the mean over a bout decides, so a bout containing both speeds goes entirely to one half.
 
 ## Data requirements (FAQ)
 
