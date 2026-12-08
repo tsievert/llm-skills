@@ -2,7 +2,7 @@
 
 ## Contents
 
-Decision rules: evidence thresholds, target scan, large inbox, patch gate, where a change goes (size and
+Decision rules: evidence thresholds, target scan, large inbox, patch gate (pointer), where a change goes (size and
 provenance gates), classifying the cause and the fix ladder. Research, reproduction, upstream checks and
 re-checks: [triage-checks.md](triage-checks.md). Restructuring a section or file (`rework`): [rework.md](rework.md).
 
@@ -42,8 +42,8 @@ patches from earlier runs it carries (`git log -p -- <file>`). Results go in the
 - **Same failure class on several sites** (several entries, different sites or inputs): propose a code-level
   fix keyed by failure class (a ladder in the script) before any per-site documentation note.
 - **Rework trigger.** Propose `rework` when a target file has 3 or more edits in the window and at least 2 entries
-  point at it, when a recurrence exists, or when the same topic needs a third bullet. At most one or two reworks
-  per run, picked by churn; the user decides which.
+  point at it, when a recurrence exists, or when the same topic needs a third bullet. The per-run limit is in
+  [patch-gate.md](patch-gate.md).
 
 ## Large inbox (more than about 20 actionable entries)
 
@@ -55,26 +55,11 @@ patch-gate result alone is not the table), and leave the rest untouched in the i
 for a later run. Key the ranking rows by `L$key` (file, skill, title). `parked_recheck`, `target_scan` and
 `patch_gate` run only for the chosen subset.
 
-## Patch gate (required before the table)
+## Patch gate
 
-The target scan shows pressure; the patch gate forces a decision. After outcomes are chosen, list one path per
-proposed edit and run `patch_gate()` (`scripts/churn.R`). A row is `rework-or-defer` when the file has 3 or more
-substantive edits (commits changing 4 or more lines of it) since its last rework (or in the window if never
-reworked), when this run edits it twice, or when this run edits 4 or more files in the same skill and the file has at least one substantive edit. One-line
-fixes do not count as churn. Thresholds count all commits, not only triage ones: read them as a prompt to
-look, then judge.
+Required before the table: run `patch_gate()` on the files to be edited and act on its `action` column. Verdicts,
+the decision table, deferral records and the per-run rework limit: [patch-gate.md](patch-gate.md).
 
-- For each such row choose: propose a `rework` (scope it with `usage_churn_files(skill)`), or defer with a
-  one-sentence reason shown in the table. "Cheap note, one report" is a reason only if the file is not also
-  contradictory or overlapping; read the file to say so.
-- A deferral is recorded with `rework_defer(target, reason)` at archive time. A target with an earlier deferral
-  shows `deferred_n` above 0: propose the rework first; deferring again is the user's explicit choice, and the
-  user approving a table row that says `defer` is that choice. A deferral older than a logged rework of the
-  same file no longer counts.
-- `patch` rows (low churn, single change) go ahead as small fixes. A one-line fix is the right answer when the
-  target is healthy; the gate only prevents it from being the default regardless of the target's state.
-- Several `add-note` outcomes on one skill in one run are one topic: ask whether a restructure of that reference
-  would absorb them.
 
 ## Where a change goes (size and provenance gates)
 

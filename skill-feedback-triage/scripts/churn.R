@@ -112,7 +112,8 @@ rework_defer <- function(target, reason, repo = getwd(), date = format(Sys.Date(
 }
 
 patch_gate <- function(targets, repo = getwd(), days = 60, log = rework_log_read(repo),
-                       deferred = rework_deferred_read(repo), churn_edits = 3) {
+                       deferred = rework_deferred_read(repo), churn_edits = 3,
+                       reworks_this_run = 0, rework_limit = 2) {
   targets <- gsub("\\\\", "/", targets)
   tab <- table(targets)
   files <- names(tab)
@@ -138,5 +139,9 @@ patch_gate <- function(targets, repo = getwd(), days = 60, log = rework_log_read
   # A wide batch only matters where the file already has substantive edits
   out$verdict <- ifelse(out$file_edits >= churn_edits | out$proposed >= 2 | (out$skill_files >= 4 & out$file_edits >= 1),
                         "rework-or-defer", "patch")
+  # The allowed action, see references/patch-gate.md
+  out$action <- ifelse(out$verdict == "patch", "patch",
+                  ifelse(out$deferred_n == 0, "rework-or-defer",
+                    ifelse(reworks_this_run >= rework_limit, "limit-reached", "rework-first")))
   out[order(out$verdict, -out$file_edits), ]
 }

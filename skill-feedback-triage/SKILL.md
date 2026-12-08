@@ -88,7 +88,7 @@ Files from other machines go into the same `inbox` copy (names do not collide).
    `patch_gate(<one path per file to be edited>)` (`scripts/churn.R`; call the churn helpers on their own with the code
    tool's `timeout` raised to about 120000 ms). Each `rework-or-defer` row needs a `rework` proposal in the table (use
    `usage_churn_files(skill)` to scope it) or a stated reason to defer (`rework_defer()` at archive time). A
-   target deferred before gets the `rework` first; deferring again is the user's explicit choice (`triage-method.md`).
+   target deferred before gets the `rework` first; deferring again is the user's explicit choice (`patch-gate.md`).
 5. **Show the triage table and ask.** One row per issue, not per entry, listing its entry numbers
    (`L$n`) so the outcome column can be built from them. Columns: issue, entries, skills, reports
    (projects), research (tier, result), proposed outcome and change, fix-ladder rung,
