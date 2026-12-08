@@ -71,11 +71,13 @@ lesson_status <- function(lessons, dispositions) {
 }
 
 # Appends or updates rows; `lessons` is any subset of read_lessons() output.
-dispositions_add <- function(lessons, disposition, file, date = format(Sys.Date())) {
+dispositions_add <- function(lessons, disposition, file, date = format(Sys.Date()), quiet = FALSE) {
   stopifnot(length(disposition) %in% c(1L, nrow(lessons)), all(disposition %in% dispositions_allowed))
   new <- data.frame(key = lesson_key(lessons), disposition = disposition, date = date,
                     stringsAsFactors = FALSE)
   old <- dispositions_read(file)
+  # A key already in the ledger is replaced, so the ledger can grow by fewer rows than entries given
+  if (!quiet) message("dispositions: ", sum(!new$key %in% old$key), " added, ", sum(new$key %in% old$key), " updated")
   old <- old[!old$key %in% new$key, , drop = FALSE]
   out <- rbind(old, new)
   utils::write.table(out, file, sep = "\t", quote = FALSE, row.names = FALSE)
@@ -92,10 +94,12 @@ dispositions_record <- function(lessons, outcome, file, date = format(Sys.Date()
   lessons <- lessons[!skip, , drop = FALSE]; outcome <- outcome[!skip]
   bad <- is.na(outcome) | !outcome %in% dispositions_allowed
   if (any(bad)) stop("missing or disallowed outcome for rows: ", paste(which(bad), collapse = ", "))
-  for (o in unique(outcome)) dispositions_add(lessons[outcome == o, , drop = FALSE], o, file, date)
+  updated <- sum(lesson_key(lessons) %in% dispositions_read(file)$key)
+  for (o in unique(outcome)) dispositions_add(lessons[outcome == o, , drop = FALSE], o, file, date, quiet = TRUE)
   have <- dispositions_read(file)$key
   miss <- setdiff(lesson_key(lessons), have)
   if (length(miss)) stop(length(miss), " entries missing from the ledger after writing")
-  message("recorded ", nrow(lessons), " entries: ", paste(names(table(outcome)), table(outcome), collapse = ", "))
+  message("recorded ", nrow(lessons), " entries (", updated, " replaced an existing row): ",
+          paste(names(table(outcome)), table(outcome), collapse = ", "))
   invisible(TRUE)
 }
