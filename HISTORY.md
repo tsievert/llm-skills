@@ -1635,3 +1635,7 @@ First use of the `rework` gate from `skill-feedback-triage`. The 1103-line, 66-f
 ## 2026-12-08: parked-entry recheck (ledger lessons-triage-2026-12-08i)
 
 - Four read-only subagents classified 115 parked entries against current skill text. Closed 28 (25 already-present, 1 stale, 1 premise gone, 1 fix for the kpms merged-syllable wording); about 18 remain open research candidates, listed in the ledger. A plan (not executed) for one rework of the patch-gate mechanism is in the same ledger. Not verified: subagents read text only and ran no scripts; `parked_recheck`'s stale flag fired for 83 of 115 and is not a usable ranking at this size.
+
+## 2026-12-08: skill-feedback-triage patch-gate rework
+
+- Design problem: the gate returned a verdict but not the allowed action, and its rules were split over four places, leaving no exit when a rework was required but the per-run limit was used. New `references/patch-gate.md` holds one decision table; `patch_gate()` returns an `action` column (patch, rework-or-defer, rework-first, limit-reached); `rework.md` says when a compact inventory in the table counts as shown. Absorbs six parked triage-process entries (not yet closed by disposition). Checks: lint clean, validate valid, action column tested on three files. Not verified on a real run.
