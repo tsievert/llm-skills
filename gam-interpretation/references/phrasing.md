@@ -60,15 +60,13 @@ Weak or ambiguous result:
 
 ## Group comparisons
 
-- Compare through a contrast with its own interval (see references/uncertainty-and-inference.md), not by eyeballing two bands.
-- Say what is compared: whole expected responses (includes group intercept differences and other terms) or centred smooth shapes only.
+- Say what is compared (whole expected responses or centred smooth shapes) and that it is a contrast, not two bands (rules: `uncertainty-and-inference.md`).
 - With several comparisons or many x values, state whether intervals are pointwise or simultaneous, and over what set.
 - "The data do not resolve a difference between ... at ..." rather than "no difference".
 
 ## Derivatives and turning points
 
-- Derivative intervals from the standard tools are pointwise unless stated otherwise: a region where the interval excludes zero is "where the data suggest a non-zero slope", not a proven region of increase.
-- A spline can show local decreases or plateaus that are not supported by data; no monotonicity constraint is imposed unless a shape-constrained model (`scam`, `scasm`) was used.
+- Derivative intervals are pointwise unless stated: write "where the data suggest a non-zero slope", not "a proven region of increase". No monotonicity is imposed unless a shape-constrained model (`scam`, `scasm`) was used.
 - For peaks and thresholds, use posterior simulation of the curve (draws), compute the quantity per draw, and report its distribution; do not read the maximum off the point estimate alone.
 
 ## Model-level statements
@@ -87,7 +85,7 @@ Weak or ambiguous result:
 | Statistical population ("population average", marginal) | The distribution of units a sample was drawn from; an average over unit-to-unit heterogeneity, usually on the response scale | Group mean over units: raw group means with a unit-level bootstrap, or a marginalised prediction |
 | Ecological population | A real group of organisms (strain, colony, wild population). The sampled animals support inference only to what they were drawn from. | Wording: name the strain or source population, not "the population" |
 
-- Under a non-identity link, typical-unit and group-mean summaries can differ a lot (see `uncertainty-and-inference.md`), so the choice is not cosmetic.
+- Under a non-identity link, typical-unit and group-mean summaries can differ a lot (see `group-means-and-random-effects.md`), so the choice is not cosmetic.
 - "Marginal" and "population-averaged" are not interchangeable with "unconditional". For non-normal outcomes a marginal model's parameters are marginal only with respect to unmodelled cluster differences and depend on the fixed effects in the model, so avoid reading them loosely as population averages (Muff et al. 2016, Methods in Ecology and Evolution, doi 10.1111/2041-210x.12623; abstract read only; ledger `research/population-terminology-ledger.md` in the llm-skills repo).
 - Write: "typical animal (random effects at zero)", "group mean over the sampled animals", or "fixed-effect (group-level) contrast" as appropriate; avoid bare "population-level".
 

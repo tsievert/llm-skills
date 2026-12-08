@@ -18,11 +18,8 @@ Companion to `gam-mgcv` (fitting and checking). Use this skill once a model exis
 gratia changes quickly; code from memory is often outdated (0.12 changed plot defaults, sampling argument names, `fitted_samples()` output and removed `fixef()`). Before writing code:
 
 1. `packageVersion("gratia"); packageVersion("mgcv")`.
-2. Test which functions exist, rather than assuming:
-   `sapply(c("conditional_differences", "conditional_values", "response_derivatives", "ale", "compare_smooths", "random_effect_samples", "fixed_effects", "gratia_theme_set"), \(f) f %in% getNamespaceExports("gratia"))`
-3. If a function is missing or an argument errors, read the gratia changelog (`utils::news(package = "gratia")` offline, or https://gavinsimpson.github.io/gratia/news/index.html) and the reference index (https://gavinsimpson.github.io/gratia/reference/index.html) and, if relevant, Gavin Simpson's blog (https://fromthebottomoftheheap.net/). Do not guess argument names.
-4. A call that runs is not proof that an argument worked: in 0.12.1 some renamed arguments are silently ignored (for example `n_draws` in `fitted_values(interval = "simultaneous")`, which uses `n_sim`). Check the effect on the output, or `?fn`.
-5. Consult [references/recent-developments.md](references/recent-developments.md) for the 0.12.1 changelog summary, the tested status table and how to re-check. An older installed gratia may need the older-version-safe patterns there.
+2. Test which functions exist rather than assuming (exports check and re-check protocol: [references/recent-developments.md](references/recent-developments.md)). If a function is missing or an argument errors, read the changelog (`utils::news(package = "gratia")`) and the reference index (https://gavinsimpson.github.io/gratia/reference/index.html). Do not guess argument names.
+3. A call that runs is not proof that an argument worked: some renamed arguments are silently ignored (for example `n_draws` in `fitted_values(interval = "simultaneous")`, which uses `n_sim`). Check the effect on the output or `?fn`; the table of argument names, the tested status table and older-version-safe patterns are in the same reference.
 
 ## Workflow
 
@@ -66,11 +63,11 @@ gratia changes quickly; code from memory is often outdated (0.12 changed plot de
 - Predictions outside the observed support, or at covariate combinations absent from the data, are extrapolations.
 - Associations in observational data are not causal effects. Avoid "effect of X on Y" phrasing unless the design supports it.
 
-Details and rationale: [references/uncertainty-and-inference.md](references/uncertainty-and-inference.md).
+Details and rationale: [references/uncertainty-and-inference.md](references/uncertainty-and-inference.md); typical group vs group mean recipes: [references/group-means-and-random-effects.md](references/group-means-and-random-effects.md).
 
 ## Reporting checklist
 
-State: family and link; smooth bases and `k`; estimation method; diagnostics and unresolved concerns (k-index, dependence, concurvity); what each figure shows (term vs prediction, scale, held-fixed values, excluded random effects); interval type and nominal level; the number of simulation draws and seed for any simulation-based result; and sample size and support. Mention approximations (delta method, Gaussian posterior approximation) where used.
+State: family and link; smooth bases and `k`; estimation method; diagnostics and unresolved concerns (k-index, dependence, concurvity); what each figure shows (term vs prediction, scale, held-fixed values, excluded random effects); interval type and nominal level; the number of simulation draws and seed for any simulation-based result; and sample size and support. Mention approximations (delta method, Gaussian posterior approximation) where used. Wording pre-send checklist: [references/phrasing.md](references/phrasing.md).
 
 ## When the user asks for a definitive statement
 
