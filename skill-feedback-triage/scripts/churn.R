@@ -30,7 +30,7 @@ rework_log_read <- function(repo = getwd(),
   length(.git_lines(repo, args))
 }
 
-usage_churn_table <- function(repo = getwd(), days = 60, usage = NULL, log = rework_log_read(repo)) {
+usage_churn_table <- function(repo = getwd(), days = 60, usage = NULL, log = rework_log_read(repo), n = 5) {
   skills <- basename(dirname(Sys.glob(file.path(repo, "*", "SKILL.md"))))
   rows <- lapply(skills, function(s) {
     n <- function(d) length(.git_lines(repo, c("log", paste0("--since=", d, ".days"), "--pretty=format:%h", "--", shQuote(s))))
@@ -54,7 +54,7 @@ usage_churn_table <- function(repo = getwd(), days = 60, usage = NULL, log = rew
   }, integer(1))
   # Never-reworked skills rank by window commits; reworked ones by commits since the rework, so a fresh rework drops down
   out$rank_score <- ifelse(is.na(out$since_rework), out$c_window, out$since_rework)
-  out[order(-out$rank_score, -out$c_window), ]
+  head(out[order(-out$rank_score, -out$c_window), ], n)
 }
 
 # Candidate = a file no rework has covered that is large or edited often, or a covered file edited again since.

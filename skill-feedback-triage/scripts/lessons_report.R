@@ -57,6 +57,7 @@ actionable <- function(lessons) {
 
 # Print entries in batches so one call stays under the tool output limit (about 17 KB):
 #   lesson_print(actionable(L), from = 1)   then   from = 13, ...
+#   S/R/C lines are cut at `chars` (default 300); raise it, e.g. chars = 1000, before a final outcome.
 lesson_print <- function(lessons, from = 1, n = 12, chars = 300) {
   rows <- seq_len(nrow(lessons))
   rows <- rows[rows >= from][seq_len(min(n, sum(rows >= from)))]

@@ -75,3 +75,4 @@ Contents: YAML description traps, CRLF line endings, links, hooks, naming, front
   "Referenced path does not exist" when a SKILL.md cites another skill's file that way (reported once,
   2026-11-06). Cite the other skill by name and describe the file in words. The same applies to a repo-root
   script (for example a hook): name it ("repo-root hook `x.sh`") without a `scripts/` path.
+- **`.tsv` files warn "LF will be replaced by CRLF" on `git add`/`commit`.** `.gitattributes` forces LF only for sh, sbatch, py, md, R and qmd; the warning for logs such as `rework-log.tsv` is harmless.
