@@ -35,3 +35,6 @@ date	commit	target
 2026-12-08	2dbf8bc	gam-mgcv/references/resources.md
 2026-12-08	2dbf8bc	gam-mgcv/references/model-comparison.md
 2026-12-08	2dbf8bc	gam-mgcv/references/workflow-and-long-fits.md
+2026-12-08	c1c6c12	skill-feedback-triage/scripts/churn.R
+2026-12-08	c1c6c12	skill-feedback-triage/references/triage-method.md
+2026-12-08	c1c6c12	skill-feedback-triage/references/rework.md
