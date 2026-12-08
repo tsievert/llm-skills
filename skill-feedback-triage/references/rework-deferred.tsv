@@ -22,3 +22,7 @@ date	target	reason
 2026-12-08	skill-feedback-triage/references/archive-checklist.md	2026-12-08 triage: one clause on git diff and staging; no contradiction
 2026-12-08	skill-feedback-triage/scripts/read_lessons.R	2026-12-08 triage: one default argument added to lesson_dupes; rework needs a function-level inventory, schedule own change
 2026-12-08	deeplabcut-hpc/references/pitfall-details.md	2026-12-08 triage: merged bullets in a small flat file; no contradiction
+2026-12-08	keypoint-moseq/references/tested-and-not-tested.md	2026-12-08 triage: one pointer line in a 3.5 KB file; no contradiction
+2026-12-08	skill-feedback-triage/references/archive-checklist.md	2026-12-08 triage: no edit this run; small checklist, deferred with the triage-method rework
+2026-12-08	skill-feedback-triage/references/work-copy.md	2026-12-08 triage: no edit this run; small file
+2026-12-08	skill-feedback-triage/scripts/read_lessons.R	2026-12-08 triage: needs a function-level inventory; scheduled as its own run (user choice)

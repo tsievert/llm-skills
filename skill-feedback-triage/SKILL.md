@@ -61,7 +61,7 @@ Files from other machines go into the same `inbox` copy (names do not collide).
    entries use the large-inbox rule in [references/triage-method.md](references/triage-method.md). Report coverage first
    (skills never loaded; skills loaded often with no entries: fine, or the reminder fails, unknown). Fix or
    report malformed entries rather than dropping them; `closed` entries stay out of the table. Every run, run
-   `parked_recheck(L)` before the table (`likely_stale` flag: [references/triage-method.md](references/triage-method.md));
+   `parked_recheck(L)` before the table (`likely_stale` flag: [references/triage-checks.md](references/triage-checks.md));
    survivors stay parked until a new report of the same thing.
 2. **Group.** Merge duplicates into one issue and count independent projects and sessions
    per issue. Keep `generality: likely-user-specific` entries out of skill edits unless a
@@ -71,19 +71,19 @@ Files from other machines go into the same `inbox` copy (names do not collide).
    [references/triage-method.md](references/triage-method.md) (recent edits, other entries naming it, recurring
    closures) and read the whole file. Every run also show the top five of `usage_churn_table()`
    (`scripts/churn.R`, ranked by commits since the last rework in `references/rework-log.tsv`).
-   Treat every entry as a hypothesis: run the research checklist (same reference) per issue and record it in the
+   Treat every entry as a hypothesis: run the research checklist (`triage-checks.md`) per issue and record it in the
    ledger ([assets/research-ledger-template.md](assets/research-ledger-template.md)). Reproduce a `bug` or `missing-guidance` entry
    naming a failing script, link or URL with one cheap test before parking or rejecting it. Grep the named skill and `HISTORY.md` for the entry's
    key terms, then read the target section: an already-applied `suggested-change` is `already-present`; an entry
    about a built-in skill with no folder here (for example `quarto-authoring`) is `reject`.
-   `new-skill-suggestion` entries have nothing to reproduce: check overlap and scope (`triage-method.md`).
+   `new-skill-suggestion` entries have nothing to reproduce: check overlap and scope (`triage-checks.md`).
 4. **Decide per issue.** Outcomes: `fix` (skill text, script or reference changes),
    `add-note` (caveat or "verified on" line), `needs-info` (ask the user to rerun a
    command and paste the output), `reject` (user-specific, or the skill was right), `park`
    (one low-confidence report; leave it in the inbox so evidence can accumulate),
    `new-skill` (`create-skill`, after the user approves in step 5), or
    `rework` (restructure a section, file or mechanism in its own change: [references/rework.md](references/rework.md)).
-   Evidence thresholds are in the reference.
+   Thresholds: `triage-method.md`.
    **Patch gate (before the table, required).** Decide placement first (SKILL.md or `references/`), then run
    `patch_gate(<one path per file to be edited>)` (`scripts/churn.R`; call the churn helpers on their own with the code
    tool's `timeout` raised to about 120000 ms). Each `rework-or-defer` row needs a `rework` proposal in the table (use

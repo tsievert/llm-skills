@@ -316,6 +316,9 @@ jw_status <- function(week = jw_week_id(), root = jw_root(), quiet = FALSE) {
     if (nrow(pr)) cat("Unreported error(s):", paste(sprintf("%s/%s", pr$stage, pr$code), collapse = ", "),
                       "- write them up with jw_lessons_candidates(), then jw_lessons_mark_reported().\n")
     if (any(ready & jw_stages$optional)) cat("Optional and ready:", paste(jw_stages$stage[ready & jw_stages$optional], collapse = ", "), "\n")
+    open_opt <- jw_stages$stage[jw_stages$optional & !st %in% c("done", "skipped")]
+    if (length(open_opt)) cat("Report stays INCOMPLETE until", paste(open_opt, collapse = ", "),
+                              "is run or skipped: jw_stage_skip(\"<stage>\", \"<reason>\")\n")
   }
   invisible(list(table = tab, next_stage = nxt, locked = locked, unreported_errors = pr))
 }

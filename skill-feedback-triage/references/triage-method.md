@@ -2,9 +2,9 @@
 
 ## Contents
 
-Evidence thresholds, target scan, research checklist, where a change goes (size and provenance gates),
-reproducing, upstream checks, classifying the cause and the fix ladder, measuring whether the loop works,
-re-checking parked entries. Restructuring a section or file (`rework`): [rework.md](rework.md).
+Decision rules: evidence thresholds, target scan, large inbox, patch gate, where a change goes (size and
+provenance gates), classifying the cause and the fix ladder. Research, reproduction, upstream checks and
+re-checks: [triage-checks.md](triage-checks.md). Restructuring a section or file (`rework`): [rework.md](rework.md).
 
 ## Evidence thresholds (starting point, adjust with experience)
 
@@ -50,7 +50,8 @@ patches from earlier runs it carries (`git log -p -- <file>`). Results go in the
 The target scan, research rows and patch gate per issue do not fit in one turn. Group the entries into issues and show
 a **provisional** table: one row per issue, outcomes capped at `park` or `needs-info`, research column "pending",
 no edits proposed as final. Let the user pick a subset (the `AskUser` tool suits this); run the full gates only for
-those issues, show their final table, and leave the rest untouched in the inbox (no dispositions, no watermark)
+those issues, show their **final table and get approval before any edit** (a patch-gate result alone is not the
+table), and leave the rest untouched in the inbox (no dispositions, no watermark)
 for a later run. Keep the provisional rows keyed by `L$key` (file, skill, title). `parked_recheck`, `target_scan` and
 `patch_gate` run only for the chosen subset.
 
@@ -72,29 +73,6 @@ prompt to look, then judge.
 - Several `add-note` outcomes on one skill in one run are one topic: ask whether a restructure of that reference
   would absorb them.
 
-## New-skill suggestions
-
-Nothing to reproduce. Check overlap with existing territory (`github-skill-maintenance/references/skill-boundaries.md`),
-whether a second independent report backs it, and whether the scope fits one skill `description`.
-
-## Research checklist (required per issue before the table)
-
-Every issue that could end as `fix` or `add-note` needs a research row in the ledger
-(`research/<skill-or-topic>-ledger.md`; start from `assets/research-ledger-template.md`). The table
-shows the row as a "research" column. No row means the outcome is `park` or `needs-info`. A row
-records, each with a status (done, not applicable with a reason, not possible with a reason):
-
-1. Reproduction on a small synthetic example, or why not (needs data, cluster, GPU).
-2. Upstream: package NEWS or docs, issue tracker, for any claim about a package's behaviour.
-3. CRAN or Bioconductor: a package that removes the problem.
-4. OpenAlex, for a claim about a scientific method (user standing rule); read the source, not the title.
-5. The named skill's own text read (not only grepped), including references.
-6. The cause behind the symptom: why the skill or assistant allowed it, and what design would stop the whole
-   class (see the fix ladder), not only this instance.
-
-Split what the sources support from claims with no source; only the supported part can become a fix.
-Research is recorded in the same turn it is done, not summarised afterwards.
-
 ## Where a change goes (size and provenance gates)
 
 - **Replace or merge, never append.** Find the existing sentence or bullet on the topic and rewrite it. A new
@@ -114,31 +92,17 @@ Research is recorded in the same turn it is done, not summarised afterwards.
   possible, outcome) satisfies gate 1 and may be written after the table is approved but before any edit; show
   the table with "research row pending" for those issues. A real reproduction still goes in its own row.
 - **Normalise line endings before linting.** After edit-tool or `sed` changes, run `fix_eol()` (from
-  `github-skill-maintenance/scripts/lint_skills.R`) and then `lint_skills()`.
+  `github-skill-maintenance/scripts/lint_skills.R`) and then `lint_skills()`. When an entry's fix text contains
+  backslash sequences (such as `\r`), apply it with the edit tool, not `sed`, and check with `grep -cU $'\r'`.
 - **Shared boilerplate has one canonical text** (the "Capture lessons" and "Explain the reasoning" sections);
   change it by script across all skills in one commit, never by editing one copy.
-
-**First-hand observations.** When an entry reports a version-specific or cluster-only fact that cannot be reproduced locally, write the research row as "unverified, source: reporting session" plus the skill-text check; it can support an `add-note` in a `references/` file but not a SKILL.md change. When an entry's fix text contains backslash sequences (such as `\r`), apply it with the edit tool, not `sed`, and check with `grep -cU $'\r'`.
-
-**User memory outcome.** A one-user formatting preference, or environment guidance that recurs across sessions, is proposed for the user's memory file (`~/.posit/assistant/AGENTS.md`) instead of a skill edit; record the entry as `fix` once written there. Read the current memory text first: if later entries show an existing rule failing, propose replacing it, not adding a second one.
-
-## Reproducing
-
-Use a small synthetic example in the scratch directory, with the package versions named in
-the entry (`environment` in the front matter lists R, OS and packages). If installed
-versions differ, say so: a bug may exist only in a newer or older version, which is a
-version caveat in the skill, not a rewrite. Do not install from GitHub or R-universe
-without asking. CRAN and Bioconductor installs are allowed.
-
-## Upstream checks
-
-- Package NEWS and reference pages (`utils::news()`, pkgdown sites, CRAN "NEWS").
-- GitHub issues: the search API works keyless
-  (`https://api.github.com/search/issues?q=<terms>+repo:<owner>/<repo>`), `gh` may not be on
-  PATH. Read the issue; a title match is not evidence.
-- The skill's own references and prior Log entries in `AGENTS.md`, which record what was
-  already verified.
-- OpenAlex only for literature questions (user standing rule).
+- **First-hand observations.** A version-specific or cluster-only fact that cannot be reproduced locally gets a
+  research row "unverified, source: reporting session" plus the skill-text check; it can support an `add-note` in
+  a `references/` file but not a SKILL.md change.
+- **User memory outcome.** A one-user formatting preference, or environment guidance that recurs across sessions,
+  is proposed for the user's memory file (`~/.posit/assistant/AGENTS.md`) instead of a skill edit; record the
+  entry as `fix` once written there. Read the current memory text first: if later entries show an existing rule
+  failing, propose replacing it, not adding a second one.
 
 ## Classifying the cause and the fix ladder
 
@@ -164,33 +128,3 @@ not chosen (an unreproduced one-project finding usually stays on rung 1 or 2).
 Keep each fix in the right file: SKILL.md stays short, detail goes to `references/`. Do not add a lesson's
 story, only the rule it supports. For every table row also name one broader option (a higher rung or a
 `rework`) and why it was not proposed (cost, evidence, risk); if the honest answer is "no good reason", propose it.
-
-## An entry with no matching load
-
-A skill named in an inbox entry can show 0 loads in `usage.tsv` since the watermark. This is not
-necessarily a gap: the skill may have been loaded before the watermark cutoff (loads are
-append-only and never double-counted after a watermark is set), the entry may be a manually
-written one (`session` ending in a non-hash suffix such as `manual` or a free label) rather than
-one captured live, or the usage log may simply not cover that machine or session. Check the
-entry's own `date`/`session` against the watermark and against `usage.tsv` directly before
-treating it as evidence that capture is unreliable; only a load recorded *after* the watermark
-with no entry (or vice versa, within the same session) is a real mismatch worth reporting.
-
-## Measuring the loop itself
-
-From `usage.tsv` and the inbox: loads per skill, sessions with at least one repo skill,
-sessions with an entry, entries per session. If many sessions loaded skills but no entry
-exists, either nothing went wrong or the reminder fails; test by looking at
-`state/*.reminded` flags (reminder fired) against inbox files (reminder followed). A
-persistent gap means the turn limit or wording needs changing (see
-`../skill-lessons/references/hook-setup.md`).
-
-## Re-checking parked entries
-
-Parked entries go stale: later edits often cover them (one run: about a third of 20 were already
-present). `parked_recheck(L)` scores each entry's distinctive words against the named skill's files;
-add `all_skills = TRUE, flag_share = 0.6` to also search neighbouring skills. It is a screen, not a
-verdict; the `matched` column lists the terms found in the best file, so read it before grepping. `likely_stale` over-fires right after a review that wrote new reference text, and is often a false positive for broad topics (one run: 6 of 7 flagged, guidance
-absent for most), so grep two or three distinctive terms first, then read the target section. Give a
-confirmed one `already-present` (or `add-note`/`fix` under the thresholds above) or keep it parked.
-Grep misses paraphrased guidance, so read the section for every proposed fix.

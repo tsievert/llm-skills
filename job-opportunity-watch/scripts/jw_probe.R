@@ -237,7 +237,7 @@ jw_probe <- function(links, delay = 1.5, timeout = 25, profile = NULL, verbose =
   # A reduced data frame (url/section only) used to give zero rows without a message
   miss <- setdiff(c("n", "id", "url", "host", "type", "dup_of", "query"), names(links))
   if (length(miss)) stop("jw_probe() needs the data frame from jw_read_links(); missing columns: ",
-                         paste(miss, collapse = ", "), call. = FALSE)
+                         paste(miss, collapse = ", "), ". For one URL use jw_probe_one(url).", call. = FALSE)
   if (!nrow(links)) stop("jw_probe(): `links` has no rows", call. = FALSE)
   uniq <- links[is.na(links$dup_of), ]
   jw_wait_state <- new.env()  # per-call state, isolated from other skills' pf_wait() calls
