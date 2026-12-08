@@ -59,15 +59,18 @@ for a later run. Keep the provisional rows keyed by `L$key` (file, skill, title)
 
 The target scan shows pressure; the patch gate forces a decision. After outcomes are chosen, list one path per
 proposed edit and run `patch_gate()` (`scripts/churn.R`). A row is `rework-or-defer` when the file has 3 or more
-edits since its last rework (or in the window if never reworked), when this run edits it twice, or when this run
-edits 4 or more files in the same skill. Thresholds count all commits, not only triage ones: read them as a
-prompt to look, then judge.
+substantive edits (commits changing 4 or more lines of it) since its last rework (or in the window if never
+reworked), when this run edits it twice, or when this run edits 4 or more files in the same skill. One-line
+fixes do not count as churn. Thresholds count all commits, not only triage ones: read them as a prompt to
+look, then judge.
 
 - For each such row choose: propose a `rework` (scope it with `usage_churn_files(skill)`), or defer with a
   one-sentence reason shown in the table. "Cheap note, one report" is a reason only if the file is not also
   contradictory or overlapping; read the file to say so.
 - A deferral is recorded with `rework_defer(target, reason)` at archive time. A target with an earlier deferral
-  shows `deferred_n` above 0: propose the rework first; deferring again is the user's explicit choice.
+  shows `deferred_n` above 0: propose the rework first; deferring again is the user's explicit choice, and the
+  user approving a table row that says `defer` is that choice. A deferral older than a logged rework of the
+  same file no longer counts.
 - `patch` rows (low churn, single change) go ahead as small fixes. A one-line fix is the right answer when the
   target is healthy; the gate only prevents it from being the default regardless of the target's state.
 - Several `add-note` outcomes on one skill in one run are one topic: ask whether a restructure of that reference
@@ -91,6 +94,8 @@ prompt to look, then judge.
 - **Ledger timing for entry-only evidence.** A one-line-per-issue ledger table (issue, check done or not
   possible, outcome) satisfies gate 1 and may be written after the table is approved but before any edit; show
   the table with "research row pending" for those issues. A real reproduction still goes in its own row.
+- **Malformed entry files.** Correct the `type` (or other field) in the work copy and in the original under
+  `~/.posit/lessons/inbox/` with bash, before archiving, so the archived file is valid; state it in the table.
 - **Normalise line endings before linting.** After edit-tool or `sed` changes, run `fix_eol()` (from
   `github-skill-maintenance/scripts/lint_skills.R`) and then `lint_skills()`. When an entry's fix text contains
   backslash sequences (such as `\r`), apply it with the edit tool, not `sed`, and check with `grep -cU $'\r'`.

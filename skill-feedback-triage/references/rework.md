@@ -16,7 +16,9 @@ therefore makes the rule list and the rationale explicit before anything is dele
 
 ## Steps
 
-1. **Read the whole target** and its history (`git log -p -- <file>`, prior triage ledgers, `HISTORY.md`).
+1. **Read the whole target** and its history (`git log -p -- <file>`, prior triage ledgers, `HISTORY.md`). Check
+   `rework-log.tsv` and recent commits first: the target may already have been reworked, which makes earlier
+   deferral rows stale (`patch_gate()` ignores them once a rework is logged).
 2. **Rule inventory.** List every rule, caveat and example in the target as a numbered table: rule, why it
    exists (entry, ledger row or commit if known, else "unknown"), keep / merge / move / drop.
    "Unknown" rationale means keep or move to a reference, not drop, unless the rule is clearly wrong.

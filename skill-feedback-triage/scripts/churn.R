@@ -24,10 +24,23 @@ rework_log_read <- function(repo = getwd(),
 }
 
 # Commits to `paths` since `commit` (exclusive), or since `date` when the log row has no commit.
-.commits_since <- function(repo, paths, row) {
+.commits_since <- function(repo, paths, row, min_lines = 0) {
   rng <- if (!is.null(row) && nzchar(row$commit)) paste0(row$commit, "..HEAD") else NULL
-  args <- c("log", if (is.null(rng)) paste0("--since=", row$date), rng, "--pretty=format:%h", "--", shQuote(paths))
-  length(.git_lines(repo, args))
+  args <- c("log", if (is.null(rng)) paste0("--since=", row$date), rng)
+  if (min_lines <= 0) return(length(.git_lines(repo, c(args, "--pretty=format:%h", "--", shQuote(paths)))))
+  sz <- .commit_sizes(repo, args, paths)
+  sum(tapply(sz$lines, sz$commit, sum) >= min_lines)
+}
+
+# Commits (hash, file, lines changed) from a `git log` call with --numstat; binary files count as large.
+.commit_sizes <- function(repo, args, paths) {
+  out <- .git_lines(repo, c(args, "--numstat", "--pretty=format:@%h", "--", shQuote(paths)))
+  h <- cumsum(startsWith(out, "@"))
+  keep <- nzchar(out) & !startsWith(out, "@")
+  parts <- strsplit(out[keep], "	", fixed = TRUE)
+  if (!length(parts)) return(data.frame(commit = integer(), file = character(), lines = integer()))
+  nums <- suppressWarnings(vapply(parts, function(p) as.integer(p[1]) + as.integer(p[2]), 1L))
+  data.frame(commit = h[keep], file = vapply(parts, `[`, "", 3), lines = ifelse(is.na(nums), 1e6L, nums))
 }
 
 usage_churn_table <- function(repo = getwd(), days = 60, usage = NULL, log = rework_log_read(repo), n = 5) {
@@ -58,18 +71,18 @@ usage_churn_table <- function(repo = getwd(), days = 60, usage = NULL, log = rew
 }
 
 # Candidate = a file no rework has covered that is large or edited often, or a covered file edited again since.
+# Edits are commits changing at least `min_lines` lines of the file, so one-line fixes do not count as churn.
 usage_churn_files <- function(skill, repo = getwd(), days = 60, log = rework_log_read(repo),
-                              big_kb = 6, churn_edits = 3) {
+                              big_kb = 6, churn_edits = 3, min_lines = 4) {
   files <- sub(paste0("^", gsub("\\\\", "/", normalizePath(repo, winslash = "/")), "/"), "",
                gsub("\\\\", "/", list.files(file.path(repo, skill), recursive = TRUE, full.names = TRUE)))
-  # One git call for all files (commits per file)
-  names_log <- .git_lines(repo, c("log", paste0("--since=", days, ".days"), "--name-only", "--pretty=format:",
-                                  "--", shQuote(skill)))
-  per_file <- table(names_log[nzchar(names_log)])
+  # One git call for all files (substantive commits per file)
+  sizes <- .commit_sizes(repo, c("log", paste0("--since=", days, ".days")), skill)
+  per_file <- table(sizes$file[sizes$lines >= min_lines])
   rows <- lapply(files, function(f) {
     edits <- if (f %in% names(per_file)) as.integer(per_file[[f]]) else 0L
     row <- .rework_for(f, log)
-    since <- if (is.null(row)) NA_integer_ else .commits_since(repo, f, row)
+    since <- if (is.null(row)) NA_integer_ else .commits_since(repo, f, row, min_lines)
     kb <- round(file.size(file.path(repo, f)) / 1024, 1)
     data.frame(file = f, kb = kb, edits_window = edits,
                reworked = if (is.null(row)) NA_character_ else row$date, edits_since_rework = since,
@@ -113,8 +126,13 @@ patch_gate <- function(targets, repo = getwd(), days = 60, log = rework_log_read
   # Edits since the last rework covering the file, or in the window when it was never reworked
   out$file_edits <- ifelse(is.na(info$reworked[m]), info$edits_window[m], info$edits_since_rework[m])
   out$file_edits[is.na(out$file_edits)] <- 0L
-  hit <- lapply(out$file, function(f) deferred[f == deferred$target |
-                  (endsWith(deferred$target, "/") & startsWith(f, deferred$target)), , drop = FALSE])
+  # A deferral is superseded once a rework covering the file is logged on or after its date
+  hit <- lapply(out$file, function(f) {
+    h <- deferred[f == deferred$target | (endsWith(deferred$target, "/") & startsWith(f, deferred$target)), , drop = FALSE]
+    rw <- .rework_for(f, log)
+    if (!is.null(rw) && nrow(h)) h <- h[as.Date(h$date) > as.Date(rw$date), , drop = FALSE]
+    h
+  })
   out$deferred_n <- vapply(hit, nrow, 1L)
   out$last_deferral <- vapply(hit, function(h) if (nrow(h)) h$reason[which.max(as.Date(h$date))] else "", "")
   out$verdict <- ifelse(out$file_edits >= churn_edits | out$proposed >= 2 | out$skill_files >= 4,
