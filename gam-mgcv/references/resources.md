@@ -26,6 +26,8 @@ Gavin L. Simpson (Aarhus University) is the author of gratia and publishes tutor
 - 0.12 deprecated the colour arguments of `draw()` and `grouped_by`, replaced `fixef()` with `fixed_effects()`, and requires R >= 4.4.0, mgcv >= 1.9-4 and ggplot2 >= 4.0.3.
 - 0.12 `appraise()` switches to scalable plots from 10,000 observations, uses simulation reference bands for `tw()`/`Tweedie()` models, can show a posterior predictive check (`ppcheck = TRUE`), and `dharma_residuals()` needs no DHARMa. Surrogate residuals exist for `ocat()` and `multinom()` fits (changelog).
 - `conditional_differences()` is absent in 0.11.2.10 and present from 0.11.2-64.
+- 0.12 `fitted_values()`/`fitted_samples()` accept `marginalise = TRUE` to integrate over the fitted random-effect distribution (ran on a `bs = "re"` model in 0.12.1, numbers not checked against a manual integral; smoothing parameters and dispersion stay fixed, `min.sp` fits are rejected; the integral uses the estimated variance, which is poorly determined with few groups).
+- 0.12.1 `variance_comp(type = "terms")` returns each term's variance share with intervals; the changelog extends it to `gam()`, `bam()`, `gamm()` and `gamm4()` fits (only a simulated Gaussian `gam()` was checked).
 
 ## mgcv documentation
 

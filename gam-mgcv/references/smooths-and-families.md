@@ -39,8 +39,8 @@ See `?smooth.terms` for the full list and `?choose.k` for basis dimension guidan
 
 Tested 2026-11-04 on mgcv 1.9-5 with simulated data (`gamSim(2)`, n = 400); help pages `?smooth.construct.bt.smooth.spec` and `?options.mgcv`.
 
-- **`bs = "bt"`**: tensor product of B-spline bases with derivative-based penalties (Wood 2017, Stat Comput 27:985). It is meant for unevenly distributed data: basis functions with no data in their span are dropped, so the basis can be smaller than `k^d` (the help example shows this; in my test the data covered the unit square and nothing was dropped: `k = c(6, 6)` gave 36 coefficients, the default gave 100). Fitted and summarised normally with `gam(..., method = "REML")`; a 1-D `s(x, bs = "bt", k = 8)` also works. Penalty and spline order are set through `m`, and the help page warns that order is specified in an unusual way (`m = 3` is cubic, penalty order `m - 1`); read the `?` page before choosing `m`. Not compared against `te()` here, so do not claim it is better for a given data set; treat it as an option when `te()` or `s(x, z)` struggles with gaps in the covariate space.
-- **`options(mgcv.*)` defaults** (`?options.mgcv`; the topic is help-only, not an object): `mgcv.gam.method`, `mgcv.gam.optimizer`, `mgcv.bam.discrete`, `mgcv.s.bs`, `mgcv.te.bs`, `mgcv.te.np`, `mgcv.xt`, `mgcv.ti.mc`, `mgcv.plot.scheme`. Verified: `options(mgcv.gam.method = "REML", mgcv.bam.discrete = TRUE)` made `gam()` report `"REML"` and `bam()` use `"fREML"` with discretisation; after resetting, `gam()` returned to `"GCV"`. `options(mgcv.s.bs = c("cr", "tp"))` changed the default `s(x)` basis to `cr`. Risk: a session-wide option silently changes results for code that omits `method` or `bs`, so for reproducibility still write `method = "REML"` (and `discrete`, `bs`) explicitly in the model call, and report any options set.
+- **`bs = "bt"`**: tensor product of B-spline bases with derivative-based penalties (Wood 2017, Stat Comput 27:985). It is meant for unevenly distributed data: basis functions with no data in their span are dropped, so the basis can be smaller than `k^d` (in the test the data covered the unit square and nothing was dropped: `k = c(6, 6)` gave 36 coefficients, the default 100). It fits with `gam(..., method = "REML")`, also in 1-D. Spline order is set through `m` in an unusual way (`m = 3` is cubic, penalty order `m - 1`); read `?smooth.construct.bt.smooth.spec` first. Not compared against `te()`, so do not claim it is better; consider it when `te()` or `s(x, z)` struggles with gaps in the covariate space.
+- **`options(mgcv.*)` defaults** (`?options.mgcv`; the topic is help-only, not an object): `mgcv.gam.method`, `mgcv.gam.optimizer`, `mgcv.bam.discrete`, `mgcv.s.bs`, `mgcv.te.bs`, `mgcv.te.np`, `mgcv.xt`, `mgcv.ti.mc`, `mgcv.plot.scheme`. Verified (re-run 2026-12-08): `options(mgcv.gam.method = "REML", mgcv.bam.discrete = TRUE)` made `gam()` report `"REML"` and `bam()` use `"fREML"`; after resetting, `gam()` returned to `"GCV"`. `options(mgcv.s.bs = c("cr", "tp"))` changed the default `s(x)` basis to `cr` (2026-11-04). A session-wide option silently changes results for code that omits `method` or `bs`, so write `method`, `discrete` and `bs` explicitly in the model call and report any options set.
 
 ## Families
 
@@ -57,22 +57,16 @@ Tested 2026-11-04 on mgcv 1.9-5 with simulated data (`gamSim(2)`, n = 400); help
 | Unordered categories | `multinom(K = k - 1)` (list of formulae) |
 | Location-scale | `gaulss()`, `gammals()`, `gumbls()`, `gevlss()`, `shash()`, ... (list of formulae) |
 
-Always follow with a family-appropriate residual check; `gam.check()` for non-Gaussian families uses deviance residuals, which can look odd. Prefer quantile residuals, `gratia::appraise()` (0.12 selects simulated reference bands for `tw()`/`Tweedie()` itself), `gratia::rootogram()`, `gratia::dharma_residuals()` or `DHARMa`.
+Always follow with a family-appropriate residual check; `gam.check()` for non-Gaussian families uses deviance residuals, which can look odd. Prefer quantile residuals (`gratia::appraise()`, `rootogram()`, `dharma_residuals()` or `DHARMa`).
 
 ## Common mistakes
 
-- Using GCV (the default) rather than REML.
-- Character variables where factors are needed.
-- Interpreting `s()` plots as response-scale effects; they are centred partial effects on the link scale.
+The ones covered in `SKILL.md` (GCV instead of REML, character factors, reading `s()` plots as response-scale effects, raising `k` blindly, isotropic `s(x, z)` on mixed units, response-scale Wald intervals, exact-looking smooth p-values, AIC across REML fits with different fixed terms) are not repeated here. Also watch for:
+
 - Taking an edf near 1 as "linear is fine" without a look at the plot, or an edf near `k'` as "complex relationship" without checking k.
-- Increasing `k` to chase a low k-index when the real issue is dependence, a missing covariate or the wrong family.
-- Using an isotropic `s(x, z)` with variables on different units.
 - Forgetting the factor main effect when using `s(x, by = f)`.
 - Predicting from `newdata` with missing variables, or levels not seen in fitting.
-- Wald-style confidence intervals on the response scale; instead compute on the link scale and transform.
-- Treating `summary()` smooth p-values as exact, or reporting them for terms that are shrunk to ~0 edf as meaningful.
-- Using AIC across models fitted by REML with different fixed effects.
-- Comparing smooth significance across groups by looking at overlapping pointwise intervals; use `difference_smooths()`.
+- Comparing smooth significance across groups by looking at overlapping pointwise intervals; use `difference_smooths()` for factor-`by` smooths (it errors on `sz` terms, see `sz-k-and-contrasts.md`).
 
 ## Cumulative or power-law outcomes
 

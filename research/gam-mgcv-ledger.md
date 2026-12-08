@@ -165,3 +165,24 @@ Moved, not reproduced: 2 x 2 +/-1 interaction recipe, split-half k stability, bo
 Rule inventory: see conversation of 2026-12-08 (SKILL.md S1-S18, sz-smooths Z1-Z15); every keep/merge rule is findable in the new files.
 Deferred: ncv-and-bam-notes.md (no TOC), gamlss-and-extra-families.md, smooths-and-families.md, hgam-and-random-effects.md, resources.md.
 Not tested: SKILL.md still 12.6 KB (over the 12 KB soft budget); no live trigger or task test.
+
+## Rework 2026-12-08 (2): remaining reference files
+
+Design problem: the same findings repeated across files (unit/session terms, cumulative/select note, residual and AIC/p-value caveats, failure counting, sandwich recipe split between ncv and coverage), and one-project notes sat beside verified rules. SKILL.md also trimmed to 11,987 bytes by moving three fitting reminders to workflow-and-long-fits.md (commit f512740).
+
+Re-runs (mgcv 1.9-5, synthetic, n = 4000):
+
+| Claim | Result |
+|---|---|
+| bam `m$sig2` is the dispersion, `m$scale` is 1, `summary()$scale` right | reproduced (1.24, 1, 1.24) |
+| NCV without `discrete = TRUE` warns and resets | reproduced |
+| fixed-sp NCV refit costs about 0.8 s; fREML refit coefficients identical | reproduced (max diff 0); timing not compared on fREML side |
+| hand-built clustered sandwich equals `vcov(sandwich = TRUE)` (Gamma(log), one cluster per row) | reproduced (0) |
+| `options(mgcv.*)` defaults change `gam()`/`bam()` method | reproduced |
+| `select = TRUE` shrinks noise terms fully (all sp > 1e6) | partly: edf 0.30 and 0.74, sp 1.4e3 to 4.8e6, p 0.23 and 0.049; text now says look at every sp |
+
+Not re-run: gamlss2 and inlaws material (non-CRAN, needs user permission to install); coverage numbers; bootstrap chunking; re-labelling note; twlss/scasm checks. They keep dated labels ("not re-run since").
+
+Rule inventory: as shown to the user in the conversation of 2026-12-08 (all keep/merge rules findable). Moves: sandwich helper and caveats ncv to coverage-simulation; gamlss2 random-effect bullets to new gamlss2-random-effects.md; gratia 0.12 marginalise/variance_comp bullets to resources.md; unit/session tip in hgam replaced by pointer to workflow-and-long-fits.md; "Common mistakes" in smooths-and-families deduplicated against SKILL.md; ncv gained a contents list.
+Sizes after: coverage 6.8, gamlss 10.7, gamlss2-random-effects 4.2, hgam 4.8, model-comparison 3.1, ncv 6.1, resources 5.6, smooths 7.1 KB (KB = 1024 bytes).
+Not tested: no live task using the new layout; the shapes ended larger than the targets for gamlss (10.7 vs 9 KB) and coverage (6.8 vs 7 ok).

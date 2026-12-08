@@ -13,7 +13,7 @@ Evidence labels: "Reproduced" items were re-run on synthetic data (date given); 
 
 - `AIC()` and `anova(m1, m2, test = "F")` are approximate tools.
 - REML scores are not comparable across models with different parametric (fixed) terms. Refit with `method = "ML"` for that, or compare predictive performance. fREML has the same limit.
-- `summary(m)` p-values for smooths are approximate and conditional on the smoothing parameters; report effect shapes with intervals rather than relying only on p-values.
+- `summary(m)` p-values for smooths are approximate and conditional on the smoothing parameters; report effect shapes with intervals rather than relying only on p-values, and do not report p-values for terms shrunk to near-zero edf (see the `select = TRUE` check in [ncv-and-bam-notes.md](ncv-and-bam-notes.md)).
 - For `method = "NCV"` comparison see [ncv-and-bam-notes.md](ncv-and-bam-notes.md).
 
 ## Dependent data: leave-whole-groups-out CV

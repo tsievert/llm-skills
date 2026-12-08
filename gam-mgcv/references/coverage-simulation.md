@@ -1,14 +1,13 @@
 # Coverage simulations for GAM bands and standard errors
 
-Contents: when to run one, planning (ADEMP), how many replicates, seeds and parallel runs, driver design, failures, summaries,
-what was seen in one project. Planning rules come from Morris, White and Crowther (2019, Stat Med 38:2074-2102,
+Contents: when to run one, planning (ADEMP), how many replicates, seeds and parallel runs, driver design, failed fits, summaries,
+clustered sandwich recipe, what was seen in one project. Planning rules come from Morris, White and Crowther (2019, Stat Med 38:2074-2102,
 [10.1002/sim.8086](https://doi.org/10.1002/sim.8086), full text read via Europe PMC). Driver design and the project results are
 single reports from one project (mgcv 1.9-5, synthetic data), not reproduced here.
 
 Run one only when the question is "are these bands or SEs too narrow for this design?" (clustered repeated measures, few units,
 fixed-sp bootstrap). It is expensive: a Gamma(log) `bam` fit took 2 to 5 minutes, about 70 fits in the report. For bootstrap
-max-t bands see [model-comparison.md](model-comparison.md); for the clustered sandwich recipe see
-[ncv-and-bam-notes.md](ncv-and-bam-notes.md).
+max-t bands see [model-comparison.md](model-comparison.md); the clustered sandwich recipe is below.
 
 ## Plan it with ADEMP (Morris et al. 2019)
 
@@ -46,7 +45,7 @@ max-t bands see [model-comparison.md](model-comparison.md); for the clustered sa
 
 - Generator and fit in separate scripts from the summary script; the summary reads saved per-replicate files only.
 - One result file and one error file per replicate (error text kept per seed), so a killed run resumes by skipping files that exist.
-- Budget memory per worker when sharding on one machine (NCV fits can exhaust memory); retry an allocation error once.
+- Budget memory per worker when sharding on one machine and retry an allocation error once (NCV memory notes: [ncv-and-bam-notes.md](ncv-and-bam-notes.md)).
 - Start with 2 to 3 replicates and checks that the generator's truth is what you meant, then scale up.
 
 ## Failed fits
@@ -61,8 +60,24 @@ missing estimates as a reason for tentative conclusions.
 - Mean model SE over empirical SD below 1 means bands are too narrow; above 1, too wide.
 - Bias-eliminated coverage (coverage of the replicate mean instead of the truth) separates bias from SE miscalibration.
 - Coverage by tertile of the model SE (paper's example) shows whether wide or narrow intervals are the miscalibrated ones.
-- For outcomes starting at zero (cumulative curves) do not summarise relative differences; use absolute differences scaled by the
-  range or SD (see ncv-and-bam-notes.md).
+- For outcomes starting at zero (cumulative curves) summarise absolute differences scaled by the range or SD, not relative ones (reason in [ncv-and-bam-notes.md](ncv-and-bam-notes.md)).
+
+## Clustered sandwich recipe (verified)
+
+Hand-built clustered sandwich for `bam(discrete = TRUE)` fits (re-run 2026-12-08, mgcv 1.9-5, synthetic `Gamma(log)`: max difference to `vcov(m, sandwich = TRUE)` was 0 with one cluster per row; earlier runs with quasi-log fits agreed too). Building the score from `m$weights * m$residuals` disagreed by a factor of about 0.1 to 2; use the family quasi-score, divided by `sig2`, with `Vp` as bread, and keep mgcv's `n / (n - edf)` factor and the `Vp - Ve` term. Clustering only changes the meat:
+
+```r
+sandwich_cluster <- function(m, cluster = NULL) {
+  X <- model.matrix(m); fam <- family(m); mu <- m$fitted.values
+  S <- fam$mu.eta(m$linear.predictors) * (m$y - mu) / (m$sig2 * fam$variance(mu)) * X
+  if (!is.null(cluster)) S <- rowsum(S, cluster)          # one score row per cluster
+  n <- nrow(X)
+  n / (n - sum(m$edf)) * m$Vp %*% crossprod(S) %*% m$Vp + (m$Vp - m$Ve)
+}
+max(abs(sandwich_cluster(m) - vcov(m, sandwich = TRUE)))   # check: ~0 before using a cluster
+```
+
+Not for extended families (`tw`, `gaulss`): mgcv builds their score from `dDeta()` or a family `sandwich` function. The small-sample factor uses the row count, not the cluster count, so with few clusters the result stays optimistic. `sandwich::vcovCL()` on a `bam`/`gam` uses the penalised bread, so it is conditional on the smoothing parameters.
 
 ## What one project saw (one design; treat as a caution)
 
