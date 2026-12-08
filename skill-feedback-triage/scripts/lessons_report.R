@@ -1,7 +1,8 @@
 # lessons_report.R -- per-run listings: overview, validation, actionable entries, status counts (loaded by read_lessons.R).
 
-lesson_overview <- function(lessons, usage = NULL) {
-  skills <- sort(unique(c(lessons$skill, if (!is.null(usage)) usage$skill)))
+# `hide`: the reserved pseudo-skill and built-in skills have no folder here; pass character(0) to list them.
+lesson_overview <- function(lessons, usage = NULL, hide = c("new-skill", builtin_skills)) {
+  skills <- sort(setdiff(unique(c(lessons$skill, if (!is.null(usage)) usage$skill)), hide))
   types <- c("bug", "missing-guidance", "outdated-fact", "user-correction",
              "env-difference", "worked-well", "use-case", "new-skill-suggestion")
   res <- data.frame(skill = skills, stringsAsFactors = FALSE)
