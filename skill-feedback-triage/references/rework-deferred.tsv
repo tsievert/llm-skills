@@ -26,3 +26,5 @@ date	target	reason
 2026-12-08	skill-feedback-triage/references/archive-checklist.md	2026-12-08 triage: no edit this run; small checklist, deferred with the triage-method rework
 2026-12-08	skill-feedback-triage/references/work-copy.md	2026-12-08 triage: no edit this run; small file
 2026-12-08	skill-feedback-triage/scripts/read_lessons.R	2026-12-08 triage: needs a function-level inventory; scheduled as its own run (user choice)
+2026-12-08	github-skill-maintenance/scripts/lint_skills.R	one 3-line guard in a healthy script; no overlap
+2026-12-08	upstream-bug-report/references/issue-draft.md	one clause merged into an existing step; steps do not contradict

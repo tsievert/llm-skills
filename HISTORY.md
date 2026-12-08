@@ -1587,3 +1587,8 @@ First use of the `rework` gate from `skill-feedback-triage`. The 1103-line, 66-f
 ## 2026-12-08: read_lessons.R rework and two small fixes
 
 - `skill-feedback-triage/scripts/read_lessons.R` is now a loader for `lessons_read.R`, `lessons_state.R`, `lessons_report.R` and `lessons_analysis.R`. Checked in a clean process: the same 22 top-level objects, all function bodies identical by `deparse`, no non-header line lost. Entries 575 (`lesson_overview()` hides pseudo and built-in skills, `hide = character(0)` shows them) and 611 (`dispositions_add()` reports added vs updated, `dispositions_record()` reports replaced rows) fixed in separate commits. Not tested: a full triage run on a real inbox with the new files.
+
+## 2026-12-08: triage of a subset (4 of 12 issues) from a 34-entry inbox
+
+- Large-inbox rule: provisional table, user chose four issues. Edited: `fix_eol()` now stops with a clear message when given file names (reproduced first); `jax-moseq` added to `check_versions()` `py_packages`; upstream-bug-report reproduction step 4 now asks to read the caller and include a control case; manuscript-writing-coach skeleton reference gained a "focus has shifted" section. Two entries were already documented (kpms split rerun, velocity threshold); one low-confidence entry parked.
+- Seven dispositions recorded and the ledger copied back; the other 27 actionable entries, the watermark and all files were left untouched; two rework deferrals recorded. Checks: lint clean for the three skills, `agentskills validate` valid, both script changes run. Not tested: `check_versions()` online. Ledger: `research/lessons-triage-2026-12-08c-ledger.md`.

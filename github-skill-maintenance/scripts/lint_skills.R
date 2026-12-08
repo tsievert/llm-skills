@@ -25,6 +25,7 @@ lint_skills <- function(repo = find_repo_root(), skills = NULL) {
 # Rewrites tracked files whose index is LF but whose working copy is CRLF or mixed (the edit tool does this on Windows).
 # Returns the fixed paths invisibly; use `skills = "name"` to limit to one skill folder.
 fix_eol <- function(repo = find_repo_root(), skills = NULL) {
+  if (!dir.exists(repo)) stop("fix_eol() takes the repo root (and optional skill folders), not file names; call fix_eol() with no arguments to normalise every file.")
   eol <- system2("git", c("-C", shQuote(repo), "ls-files", "--eol"), stdout = TRUE)
   hit <- eol[grepl("^i/lf\\s+w/(crlf|mixed)\\s", eol)]
   paths <- sub("^.*\\t", "", hit)

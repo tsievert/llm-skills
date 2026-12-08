@@ -8,6 +8,7 @@ about the user's results. Write it to a new file only when the user asks; otherw
 - Start with a question or a choice
 - Writing-order options
 - Question skeleton
+- When the focus has shifted
 - After the user answers
 - Ecology and behaviour notes
 
@@ -43,6 +44,12 @@ Section by section; the user answers in their own words.
 - **Discussion:** Which findings answer the question? How do they compare with other work? What are the limits?
   What follows from them, and what does not?
 - **Abstract and title:** (written last) Which sentences of the key message belong in each?
+
+## When the focus has shifted
+
+To revise an existing skeleton after the central claim changed, ask which claim is now the headline, then which
+questions no longer serve it. Check title and abstract against that claim. A claim of absence ("not standard in the
+literature") needs a described, counted screening basis from the user.
 
 ## After the user answers
 

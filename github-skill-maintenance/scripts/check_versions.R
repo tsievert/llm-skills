@@ -17,6 +17,7 @@
 
 # Names as written in the skills -> PyPI project names.
 py_packages <- c("keypoint-moseq" = "keypoint-moseq", "kpms" = "keypoint-moseq",
+                 "jax-moseq" = "jax-moseq",
                  "movement" = "movement", "deeplabcut" = "deeplabcut",
                  "skills-ref" = "skills-ref")
 
