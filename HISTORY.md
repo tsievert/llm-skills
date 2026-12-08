@@ -1655,3 +1655,7 @@ First use of the `rework` gate from `skill-feedback-triage`. The 1103-line, 66-f
 ## 2026-12-08: keypoint-moseq reference split
 
 - Design problem: one 31.5 KB workflow reference carried version history, the pipeline, fit selection and syllable post-processing, so findings were appended wherever a section fit and SKILL.md duplicated rules. Split into `kpms-version-changes.md`, `fit-selection.md`, `syllable-postprocessing.md` and a 13.7 KB core; SKILL.md points to them (12.2 to 12.0 KB). Absorbs six parked entries (merge checks, lookup guard, acceptance criterion, export for R, status JSON first, grid-movie pointer). Merge numbering now documented from upstream source on `main`. Checks: line-level coverage against the original, lint info row only (pre-existing), validate valid, link check clean. Not verified: nothing run on kpms; the per-run rework limit was lifted by the user for this third rework.
+
+## 2026-12-08: glued table rows fixed, lint check extended
+
+- Four table rows in a kpms reference were joined on one line, so three did not render as rows. Fixed, and `lint_skills()` `lost-newlines` now also warns on a table row containing `||` outside code spans (tested: warns on the unfixed file, no warning on any of the 35 skills afterwards; no false positives). Not covered: a table row glued to a prose line without a separator.

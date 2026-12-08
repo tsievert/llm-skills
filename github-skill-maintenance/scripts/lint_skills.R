@@ -286,6 +286,10 @@ lint_one_skill <- function(dir) {
     glued <- which(!fence & !grepl("^\\s*\\|", ref) & !grepl("`[^`]*(#{2,4} |\\d\\. )[^`]*`", ref) &
                      grepl("[^|\\s].*\\s(#{2,4} [A-Z]|\\d\\. \\*\\*)", ref, perl = TRUE))
     if (length(glued)) add("warn", "lost-newlines", sprintf("%s line(s) %s look like a heading or list item joined to the previous line.", p, paste(head(glued, 5), collapse = ", ")))
+    # Lost newlines in tables: two rows glued together read "... | cell || next row ..." (code spans removed first)
+    trow <- which(!fence & grepl("^\\s*\\|", ref))
+    gl_rows <- trow[grepl("\\|\\|", gsub("`[^`]*`", "", ref[trow]))]
+    if (length(gl_rows)) add("warn", "lost-newlines", sprintf("%s line(s) %s contain table rows joined on one line ('||').", p, paste(head(gl_rows, 5), collapse = ", ")))
     nested <- regmatches(ref, regexpr("\\]\\((references/|\\./)[^)]+\\.md\\)", ref))
     if (length(nested)) add("info", "nesting", sprintf("%s links to other reference files; keep references one level deep from SKILL.md.", p))
   }
