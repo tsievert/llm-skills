@@ -134,7 +134,9 @@ Helpers for stubborn links (in `scripts/jw_*.R`, loaded by `jobwatch.R`; none ed
 Other findings from the check: the ECRO job-offers page was not dead (the host resolves elsewhere and appears
 in web search; the failure was this machine's DNS), `english.hi.is/vacancies` listed one real vacancy whose
 title had no role word, so `nav_only` is a false negative for sparse pages, and UHasselt's English vacancies
-page stayed `nav_only` after fetching the HTML.
+page stayed `nav_only` after fetching the HTML. A static employer page that only points to an external job
+portal probes as `ok` but yields no vacancies by design: replace the link with the portal itself, or keep it with a
+note saying the portal is the real source.
 
 ## Reading hints for pages the script cannot parse
 

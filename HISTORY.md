@@ -1597,3 +1597,8 @@ First use of the `rework` gate from `skill-feedback-triage`. The 1103-line, 66-f
 
 - Reworked the Kappa section of the kpms workflow reference (scan design versus reading results; seed share per kappa, keep a reference set when pilots delete fits, plateau judged from few seeds is weak, check identical-label pairs; file grew about 0.8 KB). Reworked `archive-checklist.md` into a variant table (full run, subset run, partial close-out) with shared steps; `rework.md` step 5 now says table approval does not replace showing the inventory. One entry was already present (large-inbox final table).
 - Nine dispositions recorded and the ledger copied back; watermark and files untouched (subset run), 18 actionable entries remain. Checks: lint clean, `agentskills validate` valid for both skills. Not tested: the subset-run steps on a fresh inbox. Ledger: `research/lessons-triage-2026-12-08d-ledger.md`.
+
+## 2026-12-08: triage of the remaining 18 actionable entries
+
+- Outcomes: 5 already-present (pseudo-skill rows, keyless GitHub search limits, disposition counts, write overwrite), 1 add-note (pointer pages in `job-opportunity-watch/references/portal-quirks.md`, rework gate deferred), 6 parked (failed-link report candidates, minimal DLC project dict, repeated use-case entries, two triage process nits), 6 rejected (project helper calls, tool slips, guessed doc URLs). One entry has a malformed type and was left in the inbox.
+- Dispositions recorded and the ledger copied back; no watermark and no files moved yet. Checks: lint clean for the one edited skill. Ledger: `research/lessons-triage-2026-12-08e-ledger.md`.
