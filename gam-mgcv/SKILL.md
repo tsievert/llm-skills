@@ -10,11 +10,11 @@ metadata:
 
 # GAMs and GAMMs with mgcv
 
-Workflow and rules for additive models in R. Details live in `references/`; load only what the task needs. Items marked "reported" there are not reproduced: treat them as hypotheses.
+Workflow and rules for additive models in R. Load only the `references/` the task needs; items marked "reported" there are hypotheses.
 
 ## First steps
 
-1. Check versions: `packageVersion("mgcv")`, `packageVersion("gratia")`. gratia's API changes between releases (list in [references/resources.md](references/resources.md)). If code from memory errors, read the current docs or NEWS instead of guessing.
+1. Check versions: `packageVersion("mgcv")`, `packageVersion("gratia")`. gratia's API changes between releases ([references/resources.md](references/resources.md)); if code from memory errors, read the docs or NEWS.
 2. Look at the data (response type, grouping, repeated measures, spatial or temporal order, sample size): these determine family, random effects and correlation handling.
 3. For gratia, plotting, posterior simulation, difference smooths, derivatives or an unfamiliar modelling pattern, check Gavin Simpson's work (Resources).
 
@@ -30,10 +30,8 @@ m <- gam(y ~ s(x1) + s(x2) + f,      # f: factor
 - Choose the family deliberately: `poisson`, `nb()`, `binomial`, `Gamma(link = "log")`, `tw()`, `betar()`, `scat()`, `ocat()`, `ziP()`, location-scale (`gaulss()`, `gammals()`). Do not leave Gaussian by accident for counts, proportions or positive skewed data. Binomial with trials: `cbind(succ, fail)` or `weights`.
 - Offsets: `offset(log(exposure))` in the formula for rates.
 - Factors must be real `factor`s (not character) for `by =` and `bs = "re"`.
-- Do not hand-tune `sp` or `fx = TRUE` unless there is a reason; let REML estimate smoothness.
 - Consider `select = TRUE` (double-penalty shrinkage, can remove terms) when many candidate smooths exist. With `select = TRUE` a fixed `sp` inside `s()` needs one value per penalty, e.g. `s(x, sp = c(10, -1))` (`-1` = estimate). For cumulative or strongly autocorrelated outcomes, test `select` on a subset first ([references/workflow-and-long-fits.md](references/workflow-and-long-fits.md)).
-- To test or extend an existing model, read formula, family and data from the saved model object or script (`formula(m)`, `family(m)`, `m$model`), never rebuild them from prose notes.
-- For `bam()` fits the estimated dispersion is `m$sig2`; `m$scale` is a placeholder of 1 (reproduced; `summary(m)$scale` is right). Do not report `m$scale`.
+- Fitting reminders (hand-tuned `sp`, extending a saved model, `bam()` dispersion): [references/workflow-and-long-fits.md](references/workflow-and-long-fits.md).
 
 ## Basis dimension k
 
@@ -69,7 +67,7 @@ Details, families and pitfalls: [references/smooths-and-families.md](references/
 
 ## Beyond mgcv families: gamlss2 and inlaws
 
-When no mgcv family (including `gaulss()`, `gammals()`, `gevlss()`, `ziplss()`) gives a parameter its own predictor, two non-CRAN packages exist, both needing the user's permission to install: `gamlss2` (`y ~ s(x) | s(x)`) and `inlaws` (experimental, largely untested). Syntax, gotchas, comparison: [references/gamlss-and-extra-families.md](references/gamlss-and-extra-families.md).
+When no mgcv family (`gaulss()`, `gammals()`, ...) gives a parameter its own predictor, two non-CRAN packages exist (installing needs the user's permission): `gamlss2` (`y ~ s(x) | s(x)`) and `inlaws` (experimental, largely untested). Syntax, gotchas, comparison: [references/gamlss-and-extra-families.md](references/gamlss-and-extra-families.md).
 
 ## Mixed models and hierarchical GAMs
 
@@ -77,7 +75,7 @@ Prefer random effects and factor smooths inside `gam()`/`bam()` with REML. Use `
 
 ## Dependence in the data
 
-Plain `gam()` assumes independent residuals; with time series, spatial or repeated-measures data, autocorrelation makes intervals and p-values too optimistic and can distort wiggliness. Inspect with `acf()`, then use random effects, a smooth of time/space, `bam(rho = , AR.start = )` or `gamm(correlation = corAR1(...))`. Never claim significance without addressing known dependence.
+Plain `gam()` assumes independent residuals; with time series, spatial or repeated-measures data, autocorrelation makes intervals and p-values too optimistic. Inspect with `acf()`, then use random effects, a smooth of time/space, `bam(rho = , AR.start = )` or `gamm(correlation = corAR1(...))`. Never claim significance without addressing known dependence.
 
 ## Diagnostics
 
@@ -90,7 +88,7 @@ Plain `gam()` assumes independent residuals; with time series, spatial or repeat
 
 ## Interpretation and prediction
 
-Plotting, partial effects, simultaneous intervals, group comparisons, derivatives, posterior simulation and result wording belong to `gam-interpretation` (it checks the gratia version first, so gratia function advice lives only there). Fitting-side basics:
+Plotting, partial effects, intervals, group comparisons, derivatives, posterior simulation and result wording belong to `gam-interpretation` (it checks the gratia version first, so gratia function advice lives only there). Fitting-side basics:
 
 - Smooths are centred: partial-effect plots show effects relative to the intercept, not the response scale.
 - Whole-response predictions: `predict(m, newdata, type = "link", se.fit = TRUE)`, then back-transform with `family(m)$linkinv`, which gives valid intervals on the response scale.
@@ -108,15 +106,15 @@ Before queueing several expensive fits, time one on a short row ladder and extra
 
 For simulation checks of band or SE coverage (replicate counts, Monte Carlo SE, seeds, failed fits): [references/coverage-simulation.md](references/coverage-simulation.md).
 
-State family and link, smoother types and k, estimation method, diagnostics checked (and remaining concerns), edf per smooth, and partial-effect plots with intervals. Be proportionate: a wiggly smooth with wide intervals is not evidence of a real feature, and unresolved issues (low k-index, concurvity, dependence) are reported, not hidden. For bootstrap simultaneous (max-t) bands state B and the critical-value rank, with B of at least 1,000 for a final value ([references/model-comparison.md](references/model-comparison.md)).
+State family and link, smoother types and k, estimation method, diagnostics checked (and remaining concerns), edf per smooth, and partial-effect plots with intervals. Be proportionate: a wiggly smooth with wide intervals is not evidence of a real feature; report unresolved issues (low k-index, concurvity, dependence). For bootstrap simultaneous (max-t) bands state B and the critical-value rank, with B of at least 1,000 for a final value ([references/model-comparison.md](references/model-comparison.md)).
 
 ## Resources
 
-Curated list, gratia version differences and Gavin Simpson's work: [references/resources.md](references/resources.md). First stops: https://gavinsimpson.github.io/gratia/ (docs and changelog), https://fromthebottomoftheheap.net/ (blog), and the mgcv help pages `?gam`, `?choose.k`, `?gam.check`, `?mgcv.FAQ`.
+Curated list and gratia version differences: [references/resources.md](references/resources.md). First stops: https://gavinsimpson.github.io/gratia/ and https://fromthebottomoftheheap.net/, then `?gam`, `?choose.k`, `?mgcv.FAQ`.
 
 ## Watch for bug candidates
 
-Behaviour that deviates from the documentation (an argument silently ignored, an error on a documented model type, output contradicting the help page, a result changing with an unrelated setting): rule out misspecification, low `k`, concurvity and version differences first. If it still looks like a bug, say so and follow `upstream-bug-report` (minimal reproduction with `gamSim()` data; never file it yourself).
+Behaviour that contradicts the documentation (an ignored argument, an error on a documented model type): rule out misspecification, low `k`, concurvity and version differences first. If it still looks like a bug, say so and follow `upstream-bug-report` (minimal reproduction with `gamSim()` data; never file it yourself).
 
 ## Related skills
 

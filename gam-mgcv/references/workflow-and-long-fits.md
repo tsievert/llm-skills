@@ -4,12 +4,19 @@ Evidence labels: "Reproduced" items were re-run on synthetic data (date given); 
 
 ## Contents
 
+- Fitting reminders
 - Cumulative or autocorrelated outcomes and `select`
 - Unit and session random terms
 - Timing before queueing expensive fits
 - Chunked, resumable bootstrap refits
 - Background fits with callr
 - Location-scale families
+
+## Fitting reminders
+
+- Do not hand-tune `sp` or `fx = TRUE` unless there is a reason; let REML estimate smoothness. With `select = TRUE` a fixed `sp` needs one value per penalty (`s(x, sp = c(10, -1))`, `-1` = estimate); a scalar errors with "incorrect number of smoothing parameters" (reproduced).
+- To test or extend an existing model, read formula, family and data from the saved model object or script (`formula(m)`, `family(m)`, `m$model`), never rebuild them from prose notes.
+- For `bam()` fits the estimated dispersion is `m$sig2`; `m$scale` is a placeholder of 1 (reproduced; `summary(m)$scale` is right). Do not report `m$scale`.
 
 ## Cumulative or autocorrelated outcomes and `select`
 
