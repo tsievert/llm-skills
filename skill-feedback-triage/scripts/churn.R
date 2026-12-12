@@ -143,5 +143,7 @@ patch_gate <- function(targets, repo = getwd(), days = 60, log = rework_log_read
   out$action <- ifelse(out$verdict == "patch", "patch",
                   ifelse(out$deferred_n == 0, "rework-or-defer",
                     ifelse(reworks_this_run >= rework_limit, "limit-reached", "rework-first")))
+  message(length(unique(log$commit[log$date == format(Sys.Date())])), " rework(s) already logged today; this run proposes ",
+          reworks_this_run, " (limit ", rework_limit, ")")
   out[order(out$verdict, -out$file_edits), ]
 }

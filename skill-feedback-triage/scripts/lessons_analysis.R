@@ -28,7 +28,9 @@ lesson_dupes <- function(lessons, max_dist = 0.35, skip_types = c("use-case", "w
 # distinctive words (title + suggested change), count how many appear in the named skill's files
 # (all skills when `all_skills = TRUE` or for `new-skill` entries; with all skills use `flag_share = 0.6`, as scores rise for every entry) (HISTORY.md and research ledgers are excluded: they quote the entries themselves), and report the best-matching file. A high
 # share is a candidate for `already-present`, not proof: read the target section before deciding.
-parked_recheck <- function(lessons, repo = getwd(), min_chars = 6, all_skills = FALSE, flag_share = 0.4) {
+parked_recheck <- function(lessons, repo = getwd(), min_chars = 6, all_skills = FALSE, flag_share = 0.4,
+                           show = c("flagged", "all")) {
+  show <- match.arg(show)   # "flagged": only likely_stale rows when more than 15 are parked
   p <- lessons[lessons$status == "parked" & lessons$type != "use-case", , drop = FALSE]
   if (!nrow(p)) return(data.frame())
   stop_words <- c("should", "guidance", "skill", "section", "report", "reported", "entry", "about",
@@ -65,7 +67,9 @@ parked_recheck <- function(lessons, repo = getwd(), min_chars = 6, all_skills = 
     any(vapply(o, function(s) grepl(s, p$suggested_change[i], fixed = TRUE), TRUE))
   }, TRUE)
   message(sum(out$likely_stale), " of ", nrow(out), " flagged likely_stale; ", sum(out$target_mismatch), " with another skill named in suggested_change")
-  out[order(-out$share), ]
+  out <- out[order(-out$share), ]
+  if (show == "flagged" && nrow(out) > 15) out <- out[out$likely_stale, , drop = FALSE]
+  out
 }
 
 # Target scan (triage step 3): per skill named by `lessons` with status "new", how often its files

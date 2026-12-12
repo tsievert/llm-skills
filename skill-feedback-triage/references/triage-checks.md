@@ -2,8 +2,8 @@
 
 ## Contents
 
-Research checklist (per issue), new-skill suggestions, reproducing, upstream checks, an entry with no matching
-load, measuring the loop, re-checking parked entries. The decision rules (evidence thresholds, target scan,
+Research checklist, new-skill suggestions, reproducing, upstream checks, an entry with no matching
+load, measuring the loop, parked entries (expiry, screen, recheck only, resolve one). The decision rules (evidence thresholds, target scan,
 patch gate, fix ladder, where a change goes) are in [triage-method.md](triage-method.md).
 
 ## Research (required per issue before the table)
@@ -12,7 +12,7 @@ Every issue needs a finished research row in the ledger (`research/<skill-or-top
 `assets/research-ledger-template.md`), shown as the table's "research" column (tier and result). Research
 comes first and the outcome follows from it: `park` or `needs-info` is valid only with a recorded finding
 (what was checked, what it showed), never "pending". `ledger_check()` (`scripts/ledger_check.R`) stops when a
-row is missing, says pending, or lacks a tier or a tier B check.
+section is missing, says pending, or lacks a tier or a tier B check. Call `ledger_check(ledger)` (checks every `## ... Round` section) or `ledger_check(ledger, c("heading text"))`; run it again after any round added later.
 
 - **Tier A (every issue):** items 5 and 6 below, one cheap reproduction when the entry names a failing script,
   link or URL, and the recurrence check from the target scan.
@@ -30,7 +30,7 @@ A row records, each with a status (done, not applicable with a reason, not possi
 6. The cause behind the symptom: why the skill or assistant allowed it, and what design would stop the whole
    class (see the fix ladder in `triage-method.md`), not only this instance.
 
-A compact one-table ledger is allowed when most items are not applicable; write each row as its check is done, not in one batch afterwards. An upstream claim in an entry must be found and read before it goes into a skill; one not found is recorded as "not found" and kept out.
+A compact one-table ledger is allowed when most items are not applicable; write each row as its check is done, not in one batch afterwards. An upstream claim must be found and read before it goes into a skill; one not found is recorded as "not found" and kept out. A fetched page summary counts only as "summary-read", not source read.
 
 Split what the sources support from claims with no source; only the supported part can become a fix.
 Research is recorded in the same turn it is done, not summarised afterwards.
@@ -64,10 +64,9 @@ without asking. CRAN and Bioconductor installs are allowed.
 ## An entry with no matching load
 
 A skill named in an inbox entry can show 0 loads in `usage.tsv` since the watermark. This is not
-necessarily a gap: the skill may have been loaded before the watermark cutoff (loads are
-append-only and never double-counted after a watermark is set), the entry may be a manually
-written one (`session` ending in a non-hash suffix such as `manual` or a free label) rather than
-one captured live, or the usage log may simply not cover that machine or session. Check the
+necessarily a gap: the skill may have been loaded before the watermark cutoff, the entry may be
+manually written (`session` ending in a non-hash suffix such as `manual`) rather than captured live,
+or the usage log may not cover that machine or session. Check the
 entry's own `date`/`session` against the watermark and against `usage.tsv` directly before
 treating it as evidence that capture is unreliable; only a load recorded *after* the watermark
 with no entry (or vice versa, within the same session) is a real mismatch worth reporting.
@@ -81,24 +80,16 @@ exists, either nothing went wrong or the reminder fails; test by looking at
 persistent gap means the turn limit or wording needs changing (see
 `../skill-lessons/references/hook-setup.md`).
 
-## Re-checking parked entries
+## Parked entries
 
-**Expiry (gate 5).** A park lasts 45 days from the first `park` date in the ledger. `parked_age(L, D)` adds
-`age_days` and `due`; list the due entries first, since they must leave the parked state this run. Per due entry:
-grep and read the target for a later fix; look for a newer entry of the same thing (`lesson_dupes`); then choose
-`already-present`, `fix`/`add-note` (if a recurrence appeared), or `reject` with the reason "expired: no second
-report in N days". Mention the rejected count in the table summary so the user can overturn it. A large backlog
-at first use: resolve the oldest 20 per run and say how many remain, instead of skipping the gate. If a
-recurrence comes later it arrives as a new entry and is judged on its own, with the rejected one as context.
+A park lasts 45 days from the first `park` date in the ledger (gate 5). Pick the row that matches the request:
 
-Parked entries go stale: later edits often cover them (one run: about a third of 20 were already
-present). `parked_recheck(L)` scores each entry's distinctive words against the named skill's files;
-add `all_skills = TRUE, flag_share = 0.6` to also search neighbouring skills. It is a screen, not a
-verdict; the `matched` column lists the terms found in the best file, so read it before grepping. `likely_stale` over-fires right after a review that wrote new reference text, and is often a false positive for broad topics (one run: 6 of 7 flagged, guidance
-absent for most), so grep two or three distinctive terms first, then read the target section. Give a
-confirmed one `already-present` (or `add-note`/`fix` under the thresholds in `triage-method.md`) or keep it parked.
-Grep misses paraphrased guidance, so read the section for every proposed fix.
-`all_skills = TRUE` is slow on a large parked set (over 100 entries exceeded the 120 s tool timeout): raise the timeout.
-For a backlog that large `likely_stale` flags most entries and cannot rank them; dump the parked entries to
-`tmp-examples/`, give one subagent per skill group the entries and the skill text, and ask for a verdict table
-(fixed, stale, open). A subagent's "fixed (partly)" row is not closed without reading the cited text.
+| Situation | Steps | What is recorded |
+|---|---|---|
+| Due entries (`parked_age(L, D)` adds `age_days` and `due`) | List them first. Per entry: grep and read the target for a later fix, check for a newer entry (`lesson_dupes`), then choose `already-present`, `fix`/`add-note` (a recurrence appeared) or `reject` ("expired: no second report in N days"). Name the rejected count in the table summary. | final outcome via `dispositions_add` |
+| Screen (`parked_recheck(L)`) | Scores each entry's distinctive words against the named skill's files; `all_skills = TRUE, flag_share = 0.6` also searches neighbours (slow: raise the tool timeout above 100 entries). With more than 15 parked it prints only `likely_stale` rows (`show = "all"` for everything). A screen, not a verdict: `likely_stale` over-fires after a review that wrote new text, so grep two or three distinctive terms and read the target section before `already-present`. | nothing yet |
+| Recheck only (no triage run) | Fresh work copy, then dump the parked entries to `tmp-examples/`. For a large backlog give one subagent per skill group the entries and the skill text and ask for a verdict table (fixed, stale, open); a "fixed (partly)" row is not closed without reading the cited text. | verdicts in a ledger table; a recheck with no closure changes no dispositions (`dispositions_add(..., "park")` only refreshes rows). Record outcomes only after the user approves |
+| Resolve one parked entry | Research round in the ledger, run `ledger_check()`, make the edit, `dispositions_add` with the final outcome, copy the ledger back (`work-copy.md`). | final outcome |
+| Backlog at first use | Resolve the oldest 20 per run and say how many remain. | as above |
+
+A later recurrence arrives as a new entry and is judged on its own, with the rejected one as context.

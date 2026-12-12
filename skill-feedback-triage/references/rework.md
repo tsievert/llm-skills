@@ -22,18 +22,18 @@ therefore makes the rule list and the rationale explicit before anything is dele
 2. **Rule inventory.** List every rule, caveat and example in the target as a numbered table: rule, why it
    exists (entry, ledger row or commit if known, else "unknown"), keep / merge / move / drop.
    "Unknown" rationale means keep or move to a reference, not drop, unless the rule is clearly wrong.
-   Save an original copy for before/after comparison with `bash` into the git-ignored `tmp-examples/`
-   (the R session cannot read or write the system scratch directory); delete the named files afterwards with
-   `rm -f` (only `rm -rf` of folders is blocked).
+   Save an original copy with `bash` into the git-ignored `tmp-examples/` (R cannot read the system scratch
+   directory) and delete the named files afterwards with `rm -f`.
 3. **Name the underlying design problem** (one sentence) and the new shape (headings, decision table,
    checklist, script, lint check). Prefer the higher rungs of the fix ladder in `triage-method.md`.
-4. **Net size does not grow** for a SKILL.md; detail moves to `references/`, never into more SKILL.md lines.
-   Record `file.size("<skill>/SKILL.md")` before the first edit and compare after the last (an added pointer
-   line is enough to break the rule).
+4. **Net size does not grow** for a SKILL.md (budget 12,000 bytes, not 12 KB); detail moves to `references/`,
+   never into more SKILL.md lines. Record `file.size()` before the first edit, measure after each edit batch
+   (an added pointer line is enough to break the rule), and reread every line a size-driven trim changed.
 5. **Show the user** the inventory table and the new shape before editing. Approving a `rework` row in the triage
    table covers the decision to rework. A compact inventory (rule, keep/merge/move/drop) inside the final table
    counts as shown when the rework touches one script or at most two references under 5 KB each; any larger
-   rework shows the inventory separately (reply or `AskUser`) and waits for confirmation before the first edit.
+   rework shows the inventory (in the reply with the table, or `AskUser`) and waits for confirmation before the
+   first edit. A build may deviate from the confirmed inventory only to keep a rule; state it in the reply and ledger.
 6. **Write the new text** without provenance. Put the rule inventory and rationale in the ledger under
    `research/`, not in the skill.
 7. **Cover the whole skill**, not only the file that triggered it: run `usage_churn_files(skill)`
