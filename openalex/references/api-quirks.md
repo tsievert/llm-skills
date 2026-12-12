@@ -21,10 +21,13 @@ relying on one: the API changes. When a call fails, read the body: the 400 and 4
 - httr2 shows only "HTTP 400 Bad Request" by default. Use `req_error(is_error = \(r) FALSE)` and print
   `resp_body_string(resp)` for the real message.
 - Boolean groups with `OR`/`AND` also work in the stemmed `title_and_abstract.search` and `title.search` (no wildcards).
-  Boolean `AND`/`OR` belongs inside one filter value: several `title.search` filters joined by `AND` returned zero rows.
-  For several concepts use one filter per concept (a comma is AND) or one parenthesised boolean.
+  Boolean `AND`/`OR` belongs inside one filter value: two `field:(...)` filters joined by `AND` (stemmed or `.exact`)
+  returned zero rows with HTTP 200 and no message (2026-12-12). For several concepts use one filter per concept
+  (a comma is AND) or one value with `AND` between groups; both gave the same count.
 - A loose `search=` sorted by `cited_by_count` returns off-topic, highly cited works. Prefer `title.search` over
   `fulltext.search` for method names; for follow-ups on a seed paper use `cites:<seed>` with `type:review`.
+- OpenAlex has no code field. For code repositories try `cites:<seed>,fulltext.search:github.com` and read each
+  README: reference lists match too.
 - `type` and `is_paratext` are coarse (see "Detecting conference papers" in `r-workflow.md`).
 
 ## Filters and dates

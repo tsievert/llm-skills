@@ -1701,3 +1701,9 @@ First use of the `rework` gate from `skill-feedback-triage`. The 1103-line, 66-f
 - Inbox: the 4 actionable `github-skill-maintenance` entries (ledger `research/lessons-triage-2026-12-12e-ledger.md`, round Z). Outcomes: 2 fix, 1 already-present, 1 reject. No watermark move, no archiving. The seven later-session `skill-feedback-triage` entries and groups K and L were left.
 - Changes: `lint_skills()` size messages now print bytes against the 12,000 and 16,000 limits; step 3 of `SKILL.md` says to read a companion library's release notes too. Patch gate said rework-first for both files; the user deferred the rework again (`rework_defer()` rows).
 - Tested: `lint_skills()` no findings for the skill, message output checked on kpms, `skills-ref validate`, `fix_eol()`. Not tested: the 16,000-byte warning text (no skill over it).
+
+## 2026-12-12: lessons triage, sixth subset run (openalex entries)
+
+- Inbox: the 3 actionable `openalex` entries (ledger `research/lessons-triage-2026-12-12f-ledger.md`, round AA). Outcomes: 1 fix, 1 add-note, 1 reject. No watermark move, no archiving.
+- Changes: `openalex/references/api-quirks.md` now says two `field:(...)` filters joined by AND return zero rows silently in stemmed and `.exact` fields (comma or one value with AND between groups works), and gives the `fulltext.search:github.com` route for code repositories within a citing set. `r-workflow.md` untouched (patch gate rework-or-defer, so the note went to `api-quirks.md`).
+- Tested: live API counts for the filter forms and the citing-set host search (2026-12-12), `lint_skills("openalex")` (info only, unrelated TOC note), `skills-ref validate`, `fix_eol()`. Not tested: stability of the zero-row behaviour over time.
