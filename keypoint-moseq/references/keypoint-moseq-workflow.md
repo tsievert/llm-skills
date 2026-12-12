@@ -47,7 +47,7 @@ data, metadata = kpms.format_data(coordinates, confidences, **config())
 
 # 4. PCA, latent_dim, sigmasq_loc
 pca = kpms.fit_pca(**data, **config()); kpms.save_pca(pca, project_dir)
-kpms.update_config(project_dir, latent_dim=4)
+kpms.update_config(project_dir, latent_dim=4)   # stored under ar_hypparams: read it back as config()["ar_hypparams"]["latent_dim"]
 kpms.update_config(project_dir, sigmasq_loc=kpms.estimate_sigmasq_loc(data["Y"], data["mask"], filter_size=config()["fps"]))
 
 # 5. AR-HMM then full model

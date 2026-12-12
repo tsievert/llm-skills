@@ -49,7 +49,7 @@ needed, include `%j`/task ID in its name.
           logging.info("processed %d/%d", i + 1, len(items)); last = time.monotonic()
   ```
 - Progress bars write carriage returns that turn into one huge line in a log file.
-  Disable them in batch (`tqdm(disable=not sys.stderr.isatty())`).
+  Disable them in batch (`tqdm(disable=not sys.stderr.isatty())`), or set a large `TQDM_MININTERVAL` when a library draws its own bars. The tail of a log with progress bars can show only a fragment, so judge success from the job's own status file (or result markers) plus `sacct` state and exit code, not from `tail`.
 
 ## Multi-process logging
 

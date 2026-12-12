@@ -24,6 +24,8 @@ from pathlib import Path
 
 # No display on compute nodes; must be set before matplotlib is imported.
 os.environ.setdefault("MPLBACKEND", "Agg")
+# Progress bars write carriage returns; a large interval keeps the Slurm log readable.
+os.environ.setdefault("TQDM_MININTERVAL", "60")
 
 import keypoint_moseq as kpms  # noqa: E402
 
@@ -58,6 +60,18 @@ def parse_args():
 
 def log(msg):
     print(msg, flush=True)
+
+
+def package_versions():
+    """kpms, jax and jax-moseq versions: a sweep can span library updates, so every run records them."""
+    from importlib import metadata as md
+    out = {}
+    for dist in ("keypoint-moseq", "jax", "jax-moseq"):
+        try:
+            out[dist] = md.version(dist)
+        except md.PackageNotFoundError:
+            out[dist] = "?"
+    return out
 
 
 def log_phase_timing(phase, n_iters, seconds):
@@ -125,7 +139,8 @@ def main():
     # Do not create project_dir here: setup_project refuses to use an existing folder
     # unless it is called with overwrite=True.
     project_dir = a.project_dir
-    log(f"keypoint_moseq {getattr(kpms, '__version__', '?')}, jax backend: {jax.default_backend()}")
+    versions = package_versions()
+    log(f"versions {versions}, jax backend: {jax.default_backend()}")
 
     # --- project and config -------------------------------------------------
     if not a.skip_header_check:
@@ -166,6 +181,7 @@ def main():
     # this skill has no tested real-world HPC/GPU timing yet, so every fit records its own.
     n_frames = int(data["mask"].sum())
     log(f"n_frames={n_frames} (valid, post-outlier-removal, across {len(coordinates)} recordings)")
+    n_recordings = len(coordinates)
     # noise_calibration is interactive and is skipped here. If fits produce NaNs,
     # calibrate once on a workstation and copy slope/intercept from config.yml.
 
@@ -259,6 +275,8 @@ def main():
         # real HPC/GPU numbers yet. If this ran on a cluster, paste this file back so the
         # docs-only sizing there can be replaced with something measured.
         "n_frames": n_frames,
+        "n_recordings": n_recordings,
+        "versions": versions,
         "jax_backend": jax.default_backend(),
         "jax_device": getattr(jax.devices()[0], "device_kind", str(jax.devices()[0])),
         "ar_iters_run": ar_iters_run,

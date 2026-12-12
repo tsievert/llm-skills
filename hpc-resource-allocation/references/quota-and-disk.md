@@ -19,4 +19,6 @@ Use when tasks fail while writing (for example `OSError: [Errno 122] Disk quota 
 
 Log finish times alone cannot show contention or waves. Ask for `sacct -j <id> --format=JobID,State,Start,End,Elapsed -X` (array tasks print as `<arrayjob>_<task>`) and compute elapsed per task before inferring a shared-time event or a slowdown.
 
+For a job that loops over items (pairs, files, models), size the time limit from per-item time measured on the actual items (log timestamps or file mtimes), not from an earlier smaller run whose items were cheaper, and write finished items so a rerun resumes; run the collector as a separate dependent job so a timeout still leaves usable output.
+
 A silent `du` on a huge tree may be a timeout or an error hidden by `2>/dev/null`; ask for `timeout 120 du -h --max-depth=1 <dir> 2>&1` so a failure is visible.

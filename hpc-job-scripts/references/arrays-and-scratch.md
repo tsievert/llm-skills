@@ -3,6 +3,7 @@
 ## Contents
 - Race conditions in arrays and parallel jobs
 - Manifest-driven sampler, then array
+- Sizing and submitting the array
 - Node-local scratch: stage in, work, sync out
 - Periodic sync so cancelled jobs keep their progress
 - Checks against the cluster docs
@@ -61,6 +62,13 @@ mv "$OUT.tmp" "$OUT"          # atomic within one filesystem
 ## Manifest-driven sampler, then array
 
 When a CPU stage produces many items that a later array consumes (for example short clips cut from long videos), write them to shared storage, not node-local or temp space, because other nodes' tasks must read them. The sampler also writes a CSV manifest (one row per item: id, path, parameters), and the array has one task per row (`--array=1-N%20`, `sed -n "$((SLURM_ARRAY_TASK_ID+1))p"` or a script that reads that row) with per-task output names; chain it with `--dependency=afterok:<sampler_jobid>`. Cut lengths from stream copy depend on keyframe spacing, so take N and durations from the manifest, not from the request.
+
+## Sizing and submitting the array
+
+- Derive the range from the task grid, not from memory: `--array=0-(N-1)` with N = product of the grid dimensions (or the manifest row count), printed by the script or orchestrator that builds the grid. A range left over from a smaller grid runs only the first tasks and nothing says the rest never ran.
+- After submitting, check the first log header (`task i of N`) and `squeue` for the task count.
+- Copy the submit line from the script header when resubmitting. A script that reads `SLURM_ARRAY_TASK_ID` fails or misnames its logs when `--array` is missing (`check_sbatch.sh` warns when the directive is absent from the file).
+- `%N` above the number of free GPUs only queues the rest. Check free GPUs with `sinfo`, and quote the expected wall time as waves (tasks / concurrent tasks) times the per-task time.
 
 ## Node-local scratch: stage in, work, sync out
 

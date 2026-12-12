@@ -73,6 +73,10 @@ res$p_adj <- p.adjust(res$p.value, "BH")
 - **Time-resolved questions** (change over a session or after a stimulus): use `frame`/`start_frame` with the stimulus times from your protocol, bin to seconds, and fit a GAM (see `gam-mgcv`). Syllable usage is not stationary within a trial.
 - If groups differ in tracking quality or NaN fraction, syllable usage can differ because of the tracking, not the behaviour. Compare NaN proportions between groups first.
 
+### "Model averaging" and soft labels
+
+In the kpms docs, "Model averaging" is `estimate_syllable_marginals` on one loaded checkpoint: per-frame marginal probabilities of each syllable from posterior samples, offered as an alternative to the default, which samples one label sequence. It is not an average over seeds; the docs give no cross-seed consensus (seeds are compared with EML, see `fit-selection.md`), and combining fits would need a syllable matching that kpms does not provide. The docs say nothing on using the marginals for durations or transitions, so treat bouts and transitions built from them as unverified. The tables here assume hard labels (`results.h5`).
+
 ## 4. Transitions
 
 ```r

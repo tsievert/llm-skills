@@ -34,7 +34,7 @@ guess or proceed on assumptions.
    Fix every ERROR; read WARN/INFO.
 4. Tell the user to create the log directory **before** submitting, then test with
    `sbatch --test-only my_job.sh` (validates and estimates start; does not submit).
-5. For first runs use a short time limit and small input, ideally in an interactive session.
+5. For first runs use a short time limit and small input, ideally in an interactive session. For an array whose code path has never run on the target hardware (new model option, new GPU step), submit one task or a few inputs on the real partition first and read its first log before the full array.
 
 ## Script rules
 
@@ -63,7 +63,7 @@ guess or proceed on assumptions.
   job ID, and make every stage exit non-zero on failure (`afterok` only sees the exit code).
   Template and resume pattern: [references/chaining-and-orchestrators.md](references/chaining-and-orchestrators.md);
   config precedence, reruns, backups and script maintenance: [references/orchestrator-operations.md](references/orchestrator-operations.md)
-- When reusing directives from another job script, check the partition's QOS minimums first (`sacctmgr -P show qos format=Name,MaxTRESPerJob,MinTRES`): a small job on a large-memory partition fails with `QOSMinMemory`. Always run `sbatch --test-only` before submitting.
+- When reusing directives from another job script, check the partition's QOS minimums first (`sacctmgr -P show qos format=Name,MaxTRESPerJob,MinTRES`): a small job on a large-memory partition fails with `QOSMinMemory`, and a CPU-only job on a GPU partition (`--gpus=0`) pends with `QOSMinGRES`: take the partition from the project's CPU scripts or `sinfo`. Always run `sbatch --test-only` before submitting.
 - When asking the user for log output, give a `grep` for the program's result markers, not `tail`: the site's end-of-job accounting footer can fill the last lines.
 - Diagnostic blocks that use media or conda-installed tools (`ffprobe`, `ffmpeg`, `python`) must include `conda activate <env>` or `module load`, because login nodes often lack them.
 - Record provenance at start: job ID, host, date, `module list`, Python version,

@@ -61,6 +61,9 @@ fi
 if has '--array[ =]' && ! has '--array[ =][^[:space:]]*%'; then
   info "--array has no %N throttle; consider e.g. --array=0-999%20 (check site array limits)"
 fi
+if ! has '--array[ =]' && grep -qE 'SLURM_ARRAY_TASK_ID' <<<"$body"; then
+  warn "script reads SLURM_ARRAY_TASK_ID but has no #SBATCH --array; submit with --array=0-(N-1) (N = grid size) and put that submit line in the header"
+fi
 if has '--signal[ =]' && ! grep -qE '^[[:space:]]*trap[[:space:]]' <<<"$body"; then
   warn "--signal set but no trap in script; the signal will have no effect (B: signals the batch shell)"
 fi
