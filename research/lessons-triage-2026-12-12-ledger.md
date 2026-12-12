@@ -180,10 +180,24 @@ Tier: A.
 
 | # | Item | Status |
 |---|---|---|
-| 1 | OpenAlex check of the spatial confounding claim (round N) | open, parked |
+| 1 | OpenAlex check of the spatial confounding claim (round N) | done 2026-12-12, round O |
 | 2 | jax-moseq release notes: not read this run (no version-specific change proposed); standing rule applies at the next kpms update lookup | noted |
 
 ## 4. Log
 
 - 2026-12-12: inbox of 71 actionable entries ranked; groups D, C, A researched; table to be shown before any edit.
 - 2026-12-12: table approved (all outcomes, rework of hpc-and-troubleshooting.md incl.); edits applied and linted; 27 dispositions recorded; 5 deferrals recorded; the other 44 entries untouched.
+
+## Round 2026-12-12 O: spatial confounding of syllable usage in stimulus designs (follow-up to round N, OpenAlex)
+
+Entries covered: no guidance on odour/stimulus-context designs or spatial confounding of syllable usage. Outcome: add-note (unparked).
+Tier: A.
+
+| Check | Status | Finding |
+|---|---|---|
+| OpenAlex (method claims) | done | works citing the kpms paper (W4400580347), filter on stimulus/odour terms plus spatial terms: 5 hits, one relevant; filter on syllable/motif plus proximity/spatial/location terms: 2 hits, one relevant. Abstracts read (full texts not read) |
+| Skill text read | done | `syllable-statistics.md` has the peri-stimulus design bullet but no mention of location as a covariate |
+
+Sources: W4415982955 (Front. Behav. Neurosci. 2025, social context restructures behavioural syntax; MoSeq; syllable changes associated with spatial proximity to another mouse rather than active contact): read, abstract only. W7225076357 (2026 preprint, predator chemosignals, 3D tracking): states that expression rate, spatial position and temporal sequencing of behavioural states distinguish odour conditions; does not test confounding; read, abstract only. W4399984489, W7161833961, W4388856836, W7213466839: not relevant to the claim (skipped).
+
+Supported: one social-context study links syllable changes to proximity rather than contact. Not supported: that the same holds for odour cues, or that conditioning on location is the right model (no source tests it). Proposal: a cautious "reason to check" paragraph in `syllable-statistics.md`, labelled as one abstract-level source; the entry's other asks (usage versus speed decomposition, omnibus within a bootstrap) stay out (no source, single report).

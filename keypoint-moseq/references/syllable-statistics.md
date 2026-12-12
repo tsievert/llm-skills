@@ -60,6 +60,8 @@ From the methods sections of four open-access citing papers read on 2026-10-29 (
 
 `compute_stats_df` does not cover peri-stimulus or binned designs: build them from `compute_moseq_df` or from the `bouts` table (see `downstream-analysis.md`).
 
+**Where the animal is can confound a stimulus effect.** In one MoSeq study of solitary versus dyadic settings (abstract read; Front. Behav. Neurosci. 2025, [10.3389/fnbeh.2025.1617091](https://doi.org/10.3389/fnbeh.2025.1617091)), syllable changes were associated with spatial proximity to the other mouse rather than active contact. That is a social partner, not an odour, and no source tests the same for odour cues, so treat it as a reason to check, not a rule: for stimulus or zone designs add distance to the stimulus or the zone as a covariate (or stratify by it) and compare with scalar locomotion metrics before attributing a usage shift to the stimulus.
+
 ## Python route (statsmodels)
 
 Tested on simulated data in the kpms environment (statsmodels is a kpms dependency): a mixed model on log distance and, per syllable, a Poisson GEE with exposure offset and animal-clustered robust errors (accounts for overdispersion and repeated recordings; typically less informative than a negative-binomial GLMM):
