@@ -33,3 +33,8 @@ date	target	reason
 2026-12-08	skill-feedback-triage/scripts/lessons_report.R	2026-12-08 triage: one argument or one added line; no contradiction or overlap
 2026-12-08	github-skill-maintenance/references/pitfalls.md	2026-12-08 triage: one argument or one added line; no contradiction or overlap
 2026-12-08	skill-feedback-triage/references/usage-review.md	Patched with one clause; the skill was reworked today and the gate flagged it only through earlier edits
+2026-12-12	hpc-job-scripts/references/arrays-and-scratch.md	new self-contained 'Sizing and submitting the array' section; no contradiction or overlap found when read
+2026-12-12	keypoint-moseq/references/downstream-analysis.md	new docs-sourced subsection on model averaging; no contradiction or overlap found when read
+2026-12-12	keypoint-moseq/references/keypoint-moseq-workflow.md	one-line comment on reading latent_dim back; no contradiction when read
+2026-12-12	keypoint-moseq/references/species-and-frame-rate.md	merged into existing item 4 (downsampling); no contradiction when read
+2026-12-12	keypoint-moseq/scripts/kpms_headless_fit.py	version logging, n_recordings and TQDM_MININTERVAL added to one script; no overlap
