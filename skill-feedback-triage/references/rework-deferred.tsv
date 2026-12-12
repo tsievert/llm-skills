@@ -38,3 +38,8 @@ date	target	reason
 2026-12-12	keypoint-moseq/references/keypoint-moseq-workflow.md	one-line comment on reading latent_dim back; no contradiction when read
 2026-12-12	keypoint-moseq/references/species-and-frame-rate.md	merged into existing item 4 (downsampling); no contradiction when read
 2026-12-12	keypoint-moseq/scripts/kpms_headless_fit.py	version logging, n_recordings and TQDM_MININTERVAL added to one script; no overlap
+2026-12-12	skill-feedback-triage/references/rework.md	small edits in a file reworked four days earlier; no contradictions
+2026-12-12	skill-feedback-triage/references/archive-checklist.md	small edits in a file reworked four days earlier; no contradictions
+2026-12-12	skill-feedback-triage/scripts/ledger_check.R	few-line script edits in a file reworked four days earlier
+2026-12-12	skill-feedback-triage/scripts/lessons_analysis.R	few-line script edits in a file reworked four days earlier
+2026-12-12	skill-feedback-triage/scripts/churn.R	few-line script edits in a file reworked four days earlier
