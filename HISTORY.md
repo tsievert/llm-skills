@@ -1695,3 +1695,9 @@ First use of the `rework` gate from `skill-feedback-triage`. The 1103-line, 66-f
 - Changes: `fit-selection.md` (delete each model after its metric row in metric-only sweeps, with guards); `hpc-and-troubleshooting.md` (one "Memory limits and probes" bullet: upstream #296 and #287 open, the NaN count runs outside kpms's out-of-memory handler, bracket probes and keep 1.5x headroom), offset by trims so the file did not grow (15,551 to 15,545 bytes). `SKILL.md` untouched.
 - Research: read kpms `fitting.py` and jax-moseq `check_for_nans` source, jax-moseq 0.3.15 notes and issues #287 and #296. The failing location-aware runs were kpms 0.8.8 with jax-moseq unknown, so a retest on 0.3.15 was requested (needs-info).
 - Tested: `lint_skills("keypoint-moseq")` (info only), `skills-ref validate`, `fix_eol()`. Not tested: GPU behaviour of any claim, the delete-after-metric guard text in a real sweep.
+
+## 2026-12-12: lessons triage, fifth subset run (github-skill-maintenance entries)
+
+- Inbox: the 4 actionable `github-skill-maintenance` entries (ledger `research/lessons-triage-2026-12-12e-ledger.md`, round Z). Outcomes: 2 fix, 1 already-present, 1 reject. No watermark move, no archiving. The seven later-session `skill-feedback-triage` entries and groups K and L were left.
+- Changes: `lint_skills()` size messages now print bytes against the 12,000 and 16,000 limits; step 3 of `SKILL.md` says to read a companion library's release notes too. Patch gate said rework-first for both files; the user deferred the rework again (`rework_defer()` rows).
+- Tested: `lint_skills()` no findings for the skill, message output checked on kpms, `skills-ref validate`, `fix_eol()`. Not tested: the 16,000-byte warning text (no skill over it).

@@ -82,7 +82,8 @@ and say what it would change.
    with a `file` column covering the whole repo (hundreds of rows): assign it and filter to the
    changed skill's files instead of printing it all. Filter on the `package` and `file` columns
    (`cv <- check_versions(); cv[cv$package == "mgcv" & startsWith(cv$file, "gam-mgcv/"), ]`), not on a
-   pasted-string condition, which returns NA rows.
+   pasted-string condition, which returns NA rows. When a skill's package sits on a companion
+   library that holds the real behaviour changes, read that library's release notes too.
 4. **Sync and hook setup.** Read-only audit of settings, the sync hook, the lessons hooks
    (PostToolUse `skill` and Stop), the skill-trigger hook (UserPromptSubmit, PostToolUse
    `skill`, Stop) and the file-signal hook (PostToolUse `skill` and `read|grep|bash`; both are described in

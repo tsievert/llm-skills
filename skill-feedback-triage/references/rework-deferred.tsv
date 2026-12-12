@@ -43,3 +43,5 @@ date	target	reason
 2026-12-12	skill-feedback-triage/scripts/ledger_check.R	few-line script edits in a file reworked four days earlier
 2026-12-12	skill-feedback-triage/scripts/lessons_analysis.R	few-line script edits in a file reworked four days earlier
 2026-12-12	skill-feedback-triage/scripts/churn.R	few-line script edits in a file reworked four days earlier
+2026-12-12	github-skill-maintenance/scripts/lint_skills.R	triage: two format strings changed in a healthy script; user deferred rework again 2026-12-12
+2026-12-12	github-skill-maintenance/SKILL.md	triage: one sentence in step 3, file under 12 KB; user deferred rework again 2026-12-12

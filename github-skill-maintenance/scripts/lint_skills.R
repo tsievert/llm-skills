@@ -279,8 +279,8 @@ lint_one_skill <- function(dir) {
 
   # Byte budget: SKILL.md is loaded whole on activation; spec recommends under 5000 tokens
   n_bytes <- file.size(file.path(dir, "SKILL.md"))
-  if (!is.na(n_bytes) && n_bytes > 16000) add("warn", "size_bytes", sprintf("SKILL.md is %.1f KB (budget 16 KB); move detail to references/.", n_bytes / 1000))
-  else if (!is.na(n_bytes) && n_bytes > 12000) add("info", "size_bytes", sprintf("SKILL.md is %.1f KB; above the 12 KB soft budget.", n_bytes / 1000))
+  if (!is.na(n_bytes) && n_bytes > 16000) add("warn", "size_bytes", sprintf("SKILL.md is %s bytes (limit 16,000); move detail to references/.", format(n_bytes, big.mark = ",")))
+  else if (!is.na(n_bytes) && n_bytes > 12000) add("info", "size_bytes", sprintf("SKILL.md is %s bytes; above the 12,000-byte soft budget.", format(n_bytes, big.mark = ",")))
 
   body <- paste(fm$body, collapse = "\n")
   prov <- regmatches(body, gregexpr("(?i)reported (once|by|in) |\\b(one|two|three) (report|reports|sessions|projects?)\\b", body, perl = TRUE))[[1]]
