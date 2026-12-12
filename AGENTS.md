@@ -74,6 +74,12 @@ other source given, list this folder and read the relevant files. Its contents m
   an R package that could improve it (e.g. replace hand-written helpers, add capability).
   - Install permissions are in "Hard rules" above.
 
+- **kpms updates: always read jax-moseq too (standing rule, added 2026-12-12).** Whenever looking up keypoint-moseq
+  updates (releases, changelogs, version checks), also read the jax-moseq release notes
+  (https://github.com/dattalab/jax-moseq/releases, API `repos/dattalab/jax-moseq/releases`). jax-moseq holds the
+  background calculations (sampling, float32/64, memory, location-aware model) and its notes give more insight than
+  kpms's, which often only name a minimum jax-moseq version. Record both in `research/keypoint-moseq-ledger.md`.
+
 ### Standing rules for all skills (added 2026-10-23)
 
 - **HPC skills run locally.** Every HPC-related skill (`hpc-*`, `deeplabcut-hpc`, and any skill that ships sbatch/cluster

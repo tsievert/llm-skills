@@ -281,3 +281,13 @@ Local test 0.8.8 (2026-12-06, Windows, uv 0.12.5 venv Python 3.12, kpms 0.8.8, j
 - Gotcha found: `save_hdf5` asserts the file does not exist (`exist_ok`), and `os.makedirs` raises on an existing folder, so the snippet cannot be rerun without deleting `<model>_split`. `results.h5` keys: centroid, heading, latent_state, syllable.
 - Skill updated: workflow reference (new section and TOC), SKILL.md step 6, tested-and-not-tested.
 - Not run: real data, grid movies, `location_aware=True`, whether `latent_state` (left unchanged) matters for downstream tools. Open: no upstream docs page for this recipe was found (not searched); `lint_skills` and `skills-ref validate` not yet run.
+
+## 2026-12-12: kpms 0.8.9, 0.8.10 and jax-moseq 0.3.13-0.3.15
+
+- Requirement 2 (2026-12-12): whenever looking up kpms updates, also read the jax-moseq release notes (added to `AGENTS.md` and `SKILL.md`).
+- Sources (all read, via GitHub API releases/tags and PyPI): kpms releases 0.8.9, 0.8.10; jax-moseq releases 0.3.13, 0.3.14, 0.3.15. PyPI latest: kpms 0.8.10, jax-moseq 0.3.15. jax-moseq 0.3.10-0.3.12 notes not re-read (covered by the 0.8.8 round).
+- Facts: kpms 0.8.9 = `CacheFolderPermissionError` for platformdirs >= 4.14.8 on shared storage; 0.8.10 = docs only (jitter serial-sampler only, FAQ iteration counts 25-50 AR / 10-50 CPU or ~100 GPU full model). jax-moseq 0.3.13 robust AR-HMM float32 NaN fix; 0.3.14 location-aware centroid redraw (runaway noise/NaN fix, #47); 0.3.15 location-aware memory cut and 2D noise-draw degrees-of-freedom fix (changes same-seed results for 2D fits). No kpms release raises the jax-moseq minimum above 0.3.12.
+- Skill updated: SKILL.md (range, jax-moseq reading rule), `kpms-version-changes.md` (two kpms rows, new jax-moseq table), `fit-selection.md` (iteration counts), `common-problems.md` (jitter), `hpc-and-troubleshooting.md` (jax-moseq version note), workflow heading.
+- Not run locally: no smoke test of 0.8.10 + 0.3.15. Open: smoke test; effect of the 0.3.15 2D noise fix on syllable counts; `location_aware=True` still untested.
+
+Local test 0.8.10 (2026-12-12, Windows, uv venv Python 3.12, kpms 0.8.10, jax-moseq 0.3.15, jax 0.12.1, numpy 2.5.5, pandas 3.1.2, CPU, synthetic 6 x 1500 frames x 5 bodyparts; scratch dir, deleted afterwards): fresh (4 AR + 2 full) and resume (to 4 + 4) exit 0, no NaN warnings; results.h5 dtypes unchanged; Python summariser and R reader agree (14 bouts, 6 syllables); `compute_moseq_df`/`compute_stats_df` run (`frequency` float64). Slips: `kpms_bouts()` needs `fps`; the 6 syllables vs 71 on 0.8.8 is not comparable (different run length). Not run: GPU, location-aware, 0.3.15 noise fix effect, grid movies, apply_model.

@@ -2,7 +2,7 @@
 
 ## Contents
 
-- [Version changes that matter (0.6.6 to 0.8.8)](#version-changes-that-matter-066-to-088)
+- [Version changes that matter (0.6.6 to 0.8.10)](#version-changes-that-matter-066-to-0810)
 - [Pipeline (interactive Python API, as in the tutorial)](#pipeline-interactive-python-api-as-in-the-tutorial)
 - [Output structure](#output-structure)
 - [Config keys that matter](#config-keys-that-matter)
@@ -17,7 +17,7 @@ Other references: [kpms-version-changes.md](kpms-version-changes.md) (release ta
 
 Source: kpms stable docs (modeling tutorial for notebook version "0.8", FAQs, advanced topics, analysis) re-read 2026-10-29 against 0.8.3, plus runs on 0.6.6, 0.8.0 and (2026-10-29, scripts, CPU) 0.8.3. Re-check against the installed version. Since 0.8.0 the tutorial passes `metadata=metadata` to `init_model` and `**config()` (so `fps`) to `fit_model`, validates videos with `check_videos`, and starts with `kpms.check_installation(notebook_version="0.8")`. `scripts/kpms_headless_fit.py` passes `metadata=` and `fps=` (needs >= 0.8.0). Research record: `research/keypoint-moseq-ledger.md` in the llm-skills repo.
 
-## Version changes that matter (0.6.6 to 0.8.8)
+## Version changes that matter (0.6.6 to 0.8.10)
 
 The table of release changes (renamed arguments, changed defaults, jax-moseq requirements, float32 from 0.8.6) is in [kpms-version-changes.md](kpms-version-changes.md). Read it before writing code for any installed version.
 

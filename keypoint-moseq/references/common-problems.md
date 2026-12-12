@@ -74,7 +74,7 @@ Not checked: whether 0.8.3 changed the calibration widget, and whether #153 stil
 
 ## Jitter and NaNs
 
-**Jitter is a last resort, not a free fix for NaNs.** Check the data first (still periods, animal entering or leaving the frame, objects pulling keypoints off the animal); jitter can hide NaNs without fixing the cause. The FAQ (read 2026-11-20) allows raising it from 1e-3 to at most 1e-2, and says it acts only in the serial Kalman sampler (CPU, or `parallel_message_passing=False`), so it does nothing in the GPU default. Raise it one step at a time and look at trajectory plots (upstream #153: 1e-1 gave odd coordinates). Float32 is the 0.8.6 default and not a documented NaN cause.
+**Jitter is a last resort, not a free fix for NaNs.** Check the data first (still periods, animal entering or leaving the frame, objects pulling keypoints off the animal); jitter can hide NaNs without fixing the cause. The FAQ (read 2026-11-20) allows raising it from 1e-3 to at most 1e-2, and says it acts only in the serial Kalman sampler (CPU, or `parallel_message_passing=False`), so it does nothing in the GPU default. Raise it one step at a time and look at trajectory plots (upstream #153: 1e-1 gave odd coordinates). Float32 is the 0.8.6 default and not a documented NaN cause. Since 0.8.10 the docs state that `jitter` only affects the serial Kalman sampler (CPU default); a CPU fit at default jitter can differ slightly from a GPU fit, and `jitter=0` on CPU matches the GPU sampler.
 
 ## Bodypart order and recording names
 
