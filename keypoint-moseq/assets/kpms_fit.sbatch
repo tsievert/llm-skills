@@ -47,8 +47,8 @@ nvidia-smi --query-gpu=timestamp,name,memory.used,memory.total,utilization.gpu \
 GPU_LOG_PID=$!
 trap 'kill "$GPU_LOG_PID" 2>/dev/null' EXIT
 
-# Array tasks share PROJECT. Prepare it once BEFORE submitting the array (login/interactive node, or a
-# separate job): python kpms_headless_fit.py <same args> --model-name x --prepare-only. Tasks then
+# Array tasks share PROJECT. Prepare it once BEFORE submitting the array (short CPU sbatch job or
+# interactive allocation, never the login node): python kpms_headless_fit.py <same args> --model-name x --prepare-only. Tasks then
 # add their own model folder (config and PCA are reused; cheap preprocessing is repeated per task).
 python kpms_headless_fit.py \
   --project-dir "$PROJECT" \

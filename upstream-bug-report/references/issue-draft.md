@@ -4,6 +4,7 @@
 
 - Minimal reproduction
 - Redaction checklist
+- Sharing data with a maintainer
 - Draft structure
 - Repository-specific templates
 - Filing (the user's step)
@@ -22,6 +23,17 @@ Follow the reprex principles (tidyverse reprex "do's and don'ts"): the smallest,
 ## Redaction checklist
 
 Remove or replace: tokens, passwords, API keys; user names; home and project paths; host and node names; email addresses; unpublished data and animal or subject identifiers; cluster account names. Check traceback lines and log headers, which often carry paths and hostnames. Environment variable dumps are never pasted whole.
+
+## Sharing data with a maintainer
+
+When a maintainer asks for data, config, scripts or example files:
+
+1. **Measure, do not estimate.** Take the file list from the job or scan script that used the data and give the user `du`/`ls` blocks over exactly those files; the user decides whether the size is shareable.
+2. **Stage with symlinks.** Build a staging tree of symlinks to the original files (no copy), plus the runner scripts and config, and pack it with `tar -h` so links are stored as content. Keep large optional files (videos) in a separate tar so the core package stays small.
+3. **Clean before packing.** Delete `__pycache__`, `.pyc`, test output and shell history from the tree (or `tar --exclude`). Compiled Python embeds the full source path.
+4. **Redact, then scan the result.** `bash scripts/leak_scan.sh <dir-or-tar> <terms-file>` (terms: user name, project folder, host, account, home path) greps every file type including binaries, flags caches and checks file names. Then read the `tar -tf` listing yourself before any upload.
+5. **Add a checksum manifest** (`sha256sum`), a README with what each file is, and a disk-space check before packing. Run large packing and checksums as a batch job, not on the login node.
+6. **State what was and was not tested** (for example a dry run of the runner with a stub, versus a real run on the cluster).
 
 ## Draft structure
 

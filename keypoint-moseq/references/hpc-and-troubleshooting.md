@@ -44,11 +44,11 @@ separate terminal sees it, this is usually a stale-PATH issue, not a missing ins
 
 | Job | GPUs | Notes |
 |---|---|---|
-| `--prepare-only` | 0-1 | Config, outlier removal, PCA. Run once, before any array. PCA is cheap; one GPU is not required |
+| `--prepare-only` | 0-1 | Config, outlier removal, PCA. Run once before any array, as a short CPU batch job or interactive allocation, not on the login node |
 | Fit (one model) | 1 | `assets/kpms_fit.sbatch` with `--array=0-0` |
 | Restarts / model selection | 1 per task | `--array=0-19%4`, seed = task id, model name `run_seed<N>`. Then compare with `expected_marginal_likelihoods` locally or in a short job |
 | Kappa scan | 1 per task | One kappa per task, model name from kappa |
-| Grid movies / overlays | 0-1 | Video decoding is CPU-bound and can be slow; separate job, request CPUs rather than GPU |
+| Grid movies / overlays | 0-1 | CPU-bound video decoding; separate job, request CPUs |
 
 Resource sizing: memory scales with dataset size and latent dimensions (older docs: about 3 MB per 100 frames at 4 latent dimensions on the GPU; the 0.8.6 FAQ gives about 0.5 GB plus 0.05 MB per 100 frames, with float32 fitting and a pre-fit memory check; upstream figures, not measured here, so check which version a figure belongs to). Measure with `sacct`/`seff` after a first run instead of guessing (`hpc-resource-allocation`). Host RAM needs to hold all keypoints; GPU memory is the usual limit. This skill has not measured kpms on a real-sized HPC GPU job (see "Not verified" in `SKILL.md`): treat these figures as docs-based guesses.
 

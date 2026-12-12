@@ -39,11 +39,11 @@ DLC tracking (`deeplabcut-hpc`) and `kpms_headless_fit.py` (fit, extract) run on
 
 ## Rules that prevent common failures
 
-1. **Never create `project_dir` before `setup_project`**: it refuses an existing folder (the script handles this; do not `mkdir` it).
+1. **Never create `project_dir` before `setup_project`**: it refuses an existing folder (the script handles it).
 2. **One JAX process per GPU.** JAX preallocates 75% of GPU memory (FAQ), so a second process on the same GPU runs out of memory. Job arrays: one task, one GPU, one model.
-3. **Prepare once, then fan out.** For restarts or model selection run the script with `--prepare-only` first, then submit the array; concurrent tasks otherwise race on `config.yml`, QA files and `pca.p`.
+3. **Prepare once, then fan out.** For restarts or model selection run `--prepare-only` first (short CPU batch job, not the login node), then submit the array; concurrent tasks otherwise race on `config.yml`, QA files and `pca.p`.
 4. **Reindex syllables before `extract_results`**: reindexing changes only the checkpoint. The script does this in the right order; if you do it by hand, re-extract results and redo any plots afterwards.
-5. **Kappa is the main knob and is not transferable between the AR-HMM and full model**: the full model needs a lower kappa for the same durations. Tune on median syllable duration, not on syllable count, with several seeds per kappa (a single-seed scan can mislead), and re-fit after changing it. Details: [references/fit-selection.md](references/fit-selection.md).
+5. **Kappa is the main knob and is not transferable between the AR-HMM and full model**: the full model needs a lower kappa for the same durations. Tune on median syllable duration, not on syllable count, with several seeds per kappa (one seed can mislead), and re-fit after changing it. Details: [references/fit-selection.md](references/fit-selection.md).
 6. **Do not interpret syllable numbers across separately fitted models.** Numbering is arbitrary per model (frequency-ordered after reindexing, which is not the same as matching).
 7. **Check bodypart order across files before pooling** (`load_keypoints` assigns by position and silently mislabels). Details: `common-problems.md`.
 8. **Recording names come from file names**: map them to a metadata table and check for unmatched or duplicated keys; `apply_model` with an existing name overwrites that recording's results (upstream #218). Details: `common-problems.md`.
