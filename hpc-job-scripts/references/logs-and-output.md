@@ -53,6 +53,8 @@ tail -f logs/<name>_<id>.out                 # follow live (needs unbuffered Pyt
 sacct -j <id> -B                             # batch script as submitted (if enabled)
 ```
 
+The assistant cannot set a reminder: for a job still queued, give this block to run later (State and ExitCode in `sacct`, then the log tail) and ask for the output.
+
 ## Reading a partly emptied queue
 
 - Tasks that leave `squeue` before your runtime estimate are usually finished, not failed. One report: a 40-task array showed 22 tasks after about 70 min; `sacct` showed all COMPLETED, exit code 0, and the result files existed. Check first: `sacct -j <id> -X --format=JobID,State,ExitCode,Elapsed`, and count the result files.

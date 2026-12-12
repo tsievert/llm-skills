@@ -25,6 +25,9 @@ not count as churn. Counts include all commits, not only triage ones: read them 
 A deferral older than a logged rework of the same file no longer counts. Several `add-note` outcomes on one
 skill in one run are one topic: ask whether a restructure of that reference would absorb them.
 
+Standard reason for a flag that comes only from the width rule (4 or more files in one skill): "small edits in a
+recently reworked file, no contradiction or overlap".
+
 ## Records
 
 - Record each deferral with `rework_defer(target, reason)` at archive time, and only for files the table marked

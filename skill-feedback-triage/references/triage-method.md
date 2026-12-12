@@ -37,7 +37,8 @@ patches from earlier runs it carries (`git log -p -- <file>`). Results go in the
 - **Recurrence.** A new entry that repeats an issue closed earlier as `fix`, `add-note` or `already-present`
   is evidence that the earlier fix failed, so it is not `already-present`. Find why it failed (text not seen,
   wrong place, rule too weak, no enforcement) and move up the fix ladder. The title match is a screen: read
-  both entries. Record the outcome as `fix`. An entry filed on the day of the fix is a failed fix only if its
+  both entries. Record the outcome as `fix`. A fix recorded as a memory edit is judged from the memory file and its
+  modification time, not `git log`; a memory rule that failed points to a hook (rung 3). An entry filed on the day of the fix is a failed fix only if its
   session started after the fix commit (`git log -S"<phrase>"` gives the time); otherwise the session saw the old text. For a not-loaded recurrence, check `reminders.tsv` and `usage.tsv` for that session and test the `prompt_signals` regex on the prompt before parking. If the fix is still uncommitted (`git status`), compare the entry file time with the edited file's modification time instead.
 - **Same failure class on several sites** (several entries, different sites or inputs): propose a code-level
   fix keyed by failure class (a ladder in the script) before any per-site documentation note.
@@ -83,7 +84,8 @@ the decision table, deferral records and the per-run rework limit: [patch-gate.m
 - **Normalise line endings before linting.** After edit-tool or `sed` changes, run `fix_eol()` (from
   `github-skill-maintenance/scripts/lint_skills.R`) and then `lint_skills()`. When an entry's fix text contains
   backslash sequences (such as `\r` or an R lambda `\(`) or is a long multi-line replacement, apply it with the edit
-  tool, not `sed` or an R string, and grep that each edit applied before linting (`grep -cU $'\r'` for CRLF).
+  tool, not `sed`, an R string or a bash heredoc (write ledgers and scripts with the write tool, then check the
+  heading list and tail), and grep that each edit applied before linting (`grep -cU $'\r'` for CRLF).
 - **Run git history queries through bash.** `system2("git", ...)` splits format arguments that contain spaces
   (`--format=%h %ci %s` fails with "bad revision"); use `bash` instead.
 - **Shared boilerplate has one canonical text** (the "Capture lessons" and "Explain the reasoning" sections);
@@ -114,7 +116,8 @@ not chosen (an unreproduced one-project finding usually stays on rung 1 or 2).
 2. **Structure:** move the rule earlier, merge duplicates, turn prose into a checklist, decision table or
    template, split a file by topic.
 3. **Enforcement:** a `lint_skills()` check, a script, a template, a hook, so the rule no longer depends on the
-   assistant remembering it. Preferred for anything reported again after a text fix.
+   assistant remembering it. Preferred for anything reported again after a text fix. The assistant cannot edit its
+   own `settings.json`: a hook row says in the table that the user pastes the entry.
 4. **Remove the cause:** delete the step, change the default, merge or retire the skill.
 
 Keep each fix in the right file: SKILL.md stays short, detail goes to `references/`. Do not add a lesson's
