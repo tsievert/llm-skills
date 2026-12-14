@@ -68,3 +68,13 @@ test_that("ladder: a failing language subdomain is recovered by the neutral host
   })
   expect_false(r$ok); expect_equal(r$failure_class, "not_found"); expect_equal(n, 1L)
 })
+
+test_that("a next-page or load-more control on the page read is flagged as paginated", {
+  skip_if_not(file.exists(file.path(here, "job-opportunity-watch", "scripts", "jw_probe.R")))
+  suppressMessages(suppressWarnings(source(file.path(here, "job-opportunity-watch", "scripts", "jobwatch.R"))))
+  pg <- function(h) xml2::read_html(paste0("<html><body>", h, "</body></html>"))
+  expect_true(.jw_pagination_hint(pg('<a rel="next" href="/p2">2</a>')))
+  expect_true(.jw_pagination_hint(pg("<button>Load more</button>")))
+  expect_true(.jw_pagination_hint(pg('<a href="/p2" aria-label="Next page">&rsaquo;</a>')))
+  expect_false(.jw_pagination_hint(pg('<a href="/jobs/1">Postdoc in ecology</a><a href="/about">About us</a>')))
+})

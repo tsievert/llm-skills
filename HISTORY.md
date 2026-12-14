@@ -1719,3 +1719,12 @@ First use of the `rework` gate from `skill-feedback-triage`. The 1103-line, 66-f
 - State: after groups A to L were decided in subset runs, the last open decision was entry on the kpms location-aware memory failure (needs-info: version check and retest on jax-moseq 0.3.15). All other actionable entries had outcomes, so this was handled as a full run: 52 note-only entries (use-case, worked-well) recorded as `no-change`, the open entry refreshed as `needs-info` (53 rows, 1 replaced).
 - Archive: usage watermark set to 2026-12-12T21:08:17; 37 inbox files moved to `processed/`; 3 files kept whole (they hold the needs-info entry and parked entries) plus the current session's lessons file, which was written after the work copy was made and is untriaged. Dispositions copied back; work folder moved to scratch.
 - Not verified: the Stop hook audit (`check_sync_setup()` needs the user's own console); `dispositions_read()` on the home-folder file from the R session returns no rows (blocked path), so the ledger was checked by line count with bash.
+
+## 2026-12-14: lessons triage, subset run (groups A, B, E, F, I of a 26-entry ranking)
+
+- Chosen from the ranking: triage tooling bugs (ledger check substring match, CRLF from tsv writers, lint positional argument), job-watch code defects and job-watch evidence/classification rules. Ledger: `research/lessons-triage-2026-12-14b-ledger.md`.
+- Outcomes (13 entries): 6 already-present (the triage-tool groups were fixed earlier the same day; each re-run in a fresh R process), 6 fix, 1 park (`jw_s4_amend` namespace and script_dir failure, not reproduced).
+- Fixes: `readr::write_tsv` in the tsv writer; `jw_s4_extra` takes the s4 lock before writing the part (test added); probe note for next-page or load-more links (test added); report shows the reason (`why`) for every new row; Irrelevant vs Rejected rule in `classification.md`; search-hit and unreadable-official-page rule in `stage-s4-classify.md`.
+- Deferred (patch gate, width rule): `jw_core.R`, `jw_probe.R`, `test_pipeline.R`, `report.qmd`.
+- Checked: `lint_skills(skills = "job-opportunity-watch")` no findings, pipeline test folder run in a fresh process with no failures or skips. Not checked: `skills-ref validate`, a live paginated portal, the rendered report with a real ledger.
+- Untouched in the inbox (13 entries): keypoint-moseq location-aware memory, job-watch JS-only/console/title entries, patch-gate and hand-off friction entries, churn-table NA entry, web_search limit entry. Watermark not moved.

@@ -314,10 +314,16 @@ jw_s4_extra <- function(rows, week = jw_week_id(), root = jw_root(), update = FA
   if (length(known) && !update)
     stop("opp_id already decided or in the ledger: ", paste(known, collapse = ", "),
          " (see jw_ledger_find(); update = TRUE refreshes it)", call. = FALSE)
-  jw_part_write(rows, "s4", week, root)
   rd <- jw_run_dir(week, root)
-  if (.stage_status(jw_manifest_read(rd), "s4") != "done") return(invisible(NULL))
-  jw_stage_begin("s4", week, root)
+  reopen <- .stage_status(jw_manifest_read(rd), "s4") == "done"
+  if (reopen) {   # take the lock before writing: a lock error then leaves nothing behind
+    jw_stage_begin("s4", week, root)
+    wrote <- FALSE
+    on.exit(if (!wrote) { jw_lock_release(rd); jw_manifest_update(rd, "s4", status = "done") }, add = TRUE)
+  }
+  jw_part_write(rows, "s4", week, root)
+  if (!reopen) return(invisible(NULL))
+  wrote <- TRUE
   invisible(jw_stage_close("s4", week, root, note = paste("extra", paste(rows$opp_id, collapse = ","))))
 }
 # One-time move of the pre-pipeline state/opportunities.tsv into the ledger. Existing ledger rows win; rows

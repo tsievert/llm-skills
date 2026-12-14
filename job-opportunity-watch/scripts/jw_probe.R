@@ -167,8 +167,18 @@ jw_probe_one <- function(url, timeout = 25, type = "portal") {
   out$anchors <- pg$anchors
   out$status <- if (thin) "ok_js_suspect" else "ok"
   if (thin) out$note <- "few usable links or little text: listing probably rendered by JS, use webfetch or search instead"
+  if (isTRUE(pg$paginated)) out$note <- .jw_join_note(out$note, "next-page or load-more link found: only the first page of the listing was read")
   out$elapsed <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
   out
+}
+
+# TRUE when the page has a next-page or load-more control (rel=next, or a link/button with such a label): the
+# listing was then read from its first page only, whatever the vacancy-link count says.
+.jw_pagination_hint <- function(doc) {
+  if (length(xml_find_all(doc, "//a[@rel='next']|//link[@rel='next']"))) return(TRUE)
+  nodes <- xml_find_all(doc, "//a|//button")
+  lab <- tolower(trimws(gsub("\\s+", " ", c(xml_text(nodes), xml_attr(nodes, "aria-label")))))
+  any(grepl("^(next( page)?|load more|show more|more (results|jobs|vacancies)|n\u00e4chste( seite)?|weiter|seuraava|n\u00e4sta|suivant|siguiente|volgende|\u203a|\u00bb)$", lab))
 }
 
 # Anchors and visible-text measures of one parsed page (static or rendered).
@@ -185,7 +195,7 @@ jw_probe_one <- function(url, timeout = 25, type = "portal") {
     grepl("^https?://", abs) & !grepl("^(mailto|javascript|tel):", href)
   a <- unique(data.frame(text = txt[ok], href = sub("#.*$", "", abs[ok])))
   if (nrow(ld)) a <- unique(rbind(a, ld))
-  list(anchors = a, vis = vis, n_scripts = n_scripts, text_chars = nchar(vis), text_hash = substr(rlang::hash(vis), 1, 12))
+  list(anchors = a, paginated = .jw_pagination_hint(doc), vis = vis, n_scripts = n_scripts, text_chars = nchar(vis), text_hash = substr(rlang::hash(vis), 1, 12))
 }
 
 # One-line summary of the ladder's attempts when a route other than the plain request was needed or all failed,

@@ -216,6 +216,15 @@ test_that("jw_s4_extra refuses a known opp_id unless update = TRUE, and a bad ro
   expect_equal(jw_manifest_read(jw_run_dir(WK, r2))$stages$s4$status, "done")
 })
 
+test_that("jw_s4_extra under another stage's lock writes nothing, and works once the lock is released", {
+  r <- new_root(); build_to_s3(r); close_s4(r); jw_stage_begin("s5", WK, r)
+  expect_error(jw_s4_extra(extra_ok(), WK, r), "locked")
+  expect_false("hand-c-1" %in% jw_parts_read("s4", WK, r)$opp_id)
+  jw_lock_release(jw_run_dir(WK, r))
+  expect_equal(nrow(jw_s4_extra(extra_ok(), WK, r)), 0)
+  expect_true("hand-c-1" %in% jw_ledger_read(r)$opp_id)
+})
+
 test_that("before s4 closes an extra row is only queued, then merged at close", {
   r <- new_root(); build_to_s3(r); jw_stage_begin("s4", WK, r)
   expect_null(jw_s4_extra(extra_ok(), WK, r))

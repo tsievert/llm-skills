@@ -96,6 +96,7 @@ jw_summary_data <- function(week = jw_week_id(), root = jw_root(), today = Sys.D
   openlike <- led$status %in% c("Verified open", "Probably open", "Deadline conflict")
   soon <- led[openlike & !is.na(led$deadline) & led$deadline >= today & led$deadline <= today + 14, ]
   s4 <- if (rd_exists("s4")) jw_read_stage("s4", week, root) else NULL
+  new$why <- if (!is.null(s4)) s4$why[match(new$opp_id, s4$opp_id)] else NA_character_   # reason shown for every row, class A included
   s1 <- if (rd_exists("s1")) jw_read_stage("s1", week, root) else NULL
   s5 <- if (rd_exists("s5")) jw_read_stage("s5", week, root) else NULL
   incomplete <- character()

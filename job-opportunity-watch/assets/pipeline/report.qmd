@@ -62,7 +62,7 @@ parquet files directly with `arrow` for anything that needs filtering.
 ## New opportunities (best class first)
 
 ```{r}
-report_table(d$new[, c("class", "status", "employer", "title", "country", "track", "deadline", "notes", "url")])
+report_table(d$new[, c("class", "status", "employer", "title", "country", "track", "deadline", "why", "notes", "url")])
 ```
 
 ## Closing within 14 days

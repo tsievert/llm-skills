@@ -39,7 +39,7 @@ jw_now <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%S")
 .tsv_write <- function(df, path) {
   dir.create(dirname(path), showWarnings = FALSE, recursive = TRUE)
   df[] <- lapply(df, function(x) if (is.character(x)) gsub('[\t\r\n"]', ' ', x) else x)
-  write_tsv(df, path, na = "NA", quote = "none", progress = FALSE)
+  readr::write_tsv(df, path, na = "NA", quote = "none", progress = FALSE)
   invisible(path)
 }
 

@@ -47,3 +47,7 @@ date	target	reason
 2026-12-12	github-skill-maintenance/SKILL.md	triage: one sentence in step 3, file under 12 KB; user deferred rework again 2026-12-12
 2026-12-12	skill-feedback-triage/references/triage-method.md	triage: three one-clause additions, file 10 KB, no contradiction; user deferred rework 2026-12-12
 2026-12-12	hpc-job-scripts/references/logs-and-output.md	triage: trivial note, file 4.5 KB, no contradiction; user deferred rework 2026-12-12
+2026-12-14	job-opportunity-watch/scripts/jw_core.R	small edits in a recently reworked file, no contradiction or overlap
+2026-12-14	job-opportunity-watch/scripts/jw_probe.R	small edits in a recently reworked file, no contradiction or overlap
+2026-12-14	job-opportunity-watch/scripts/pipeline/tests/test_pipeline.R	small edits in a recently reworked file, no contradiction or overlap
+2026-12-14	job-opportunity-watch/assets/pipeline/report.qmd	small edits in a recently reworked file, no contradiction or overlap

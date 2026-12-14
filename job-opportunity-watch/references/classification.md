@@ -60,7 +60,8 @@ given from a headline, a field list or a method label instead of the full call t
   "all fields", "related field" or is a broad institute or cluster call, score topic fit on the profile, not on
   the list. When role type, contract and geography fit, classify at most B with an explicit open question;
   never A / `Irrelevant` on topic alone for an open-field call.
-- `Irrelevant` needs the **central duties** to be unrelated to the profile, not just the headline theme.
+- `Irrelevant` needs the **central duties** to be unrelated to the profile, not just the headline theme. A hard
+  rule (mandatory qualification, FTE, language, contract) is `Rejected`, with the rule named in `why`.
 - A method-boundary rejection (for example wet-lab work) applies only when the work is mandatory for every
   candidate. If the call offers alternative tracks, assess the track that fits the profile.
 - An explicit "expired" or "closed" marker on the vacancy page overrides a listed deadline that is still in
