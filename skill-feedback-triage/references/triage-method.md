@@ -53,7 +53,7 @@ a **ranking, not a decision**: one row per issue with reports, recurrence, targe
 outcomes. Let the user pick a subset (the `AskUser` tool suits this); run the full research (tier B where it applies),
 `ledger_check()` and the gates for those issues, show their **final table and get approval before any edit** (a
 patch-gate result alone is not the table), and leave the rest untouched in the inbox (no dispositions, no watermark)
-for a later run. Key the ranking rows by `L$key` (file, skill, title). `parked_recheck`, `target_scan` and
+for a later run. Key ranking rows and hand-off groups by `L$key` (file, skill, title), compare a brief's entry count with the filtered list first, and treat entries added after the grouping as a new batch. `parked_recheck`, `target_scan` and
 `patch_gate` run only for the chosen subset. Before building the table, batch-grep all entry key terms against the named skills in one pass.
 
 ## Patch gate
@@ -72,7 +72,7 @@ the decision table, deferral records and the per-run rework limit: [patch-gate.m
   was reproduced or seen in two or more projects, and then at most one line plus a pointer.
 - **No provenance in skill text.** Phrases such as "reported once", "two sessions", "one project", dates and
   entry stories belong in the ledger or `HISTORY.md`. The skill states the rule, not who found it.
-- **Size budget.** Before and after editing a SKILL.md, compare `file.size()`; above about 12 KB new detail
+- **Size budget.** Before and after editing a SKILL.md, run `size_delta(paths)` (`churn.R`, bytes against HEAD; draft the trim first); above about 12 KB new detail
   goes to a reference by default, and `lint_skills()` warns above 16 KB. A fix that grows a SKILL.md past
   the budget moves something else out in the same change. A file already over 12 KB must shrink by at least
   what the change adds; if it is still over after one round of moving text out, propose a `rework` of that file

@@ -32,9 +32,9 @@ ledger_check <- function(ledger, issues = NULL) {
       problems <- c(problems, sprintf("%s: no 'Tier: A' or 'Tier: B' line", issue))
       next
     }
-    bad <- grep("pending", sec, ignore.case = TRUE, value = TRUE)
+    bad <- grep("\\bpending\\b", sec, ignore.case = TRUE, perl = TRUE, value = TRUE)   # whole word only
     if (length(bad))
-      problems <- c(problems, sprintf("%s: section contains the rejected word: \"%s\"", issue, substr(trimws(bad[1]), 1, 80)))
+      problems <- c(problems, sprintf("%s: section contains the rejected word in %d line(s), first: \"%s\"", issue, length(bad), substr(trimws(bad[1]), 1, 80)))
     if (tier[1] == "B") {
       for (chk in c("Reproduction", "Upstream", "CRAN", "Skill text")) {
         row <- grep(paste0("^\\|\\s*", chk), sec, value = TRUE)

@@ -106,9 +106,19 @@ rework_deferred_read <- function(repo = getwd(),
 rework_defer <- function(target, reason, repo = getwd(), date = format(Sys.Date()),
                          path = file.path(repo, "skill-feedback-triage", "references", "rework-deferred.tsv")) {
   stopifnot(nzchar(reason), !grepl("[\t\n]", reason))
-  if (!file.exists(path)) writeLines("date\ttarget\treason", path)
-  cat(paste(date, target, reason, sep = "\t"), "\n", sep = "", file = path, append = TRUE)
+  if (!file.exists(path)) write_lf("date\ttarget\treason", path)
+  write_lf(paste(date, target, reason, sep = "\t"), path, append = TRUE)   # write_lf: lessons_state.R, loaded by read_lessons.R
   invisible(rework_deferred_read(repo, path))
+}
+
+# Byte size of each file now against HEAD (the size gate's budget): draft the trim before the addition.
+size_delta <- function(paths, repo = getwd()) {
+  now <- file.size(file.path(repo, paths))
+  head <- vapply(paths, function(p) {
+    b <- suppressWarnings(system2("git", c("-C", shQuote(repo), "show", shQuote(paste0("HEAD:", p))), stdout = TRUE, stderr = FALSE))
+    if (length(b)) sum(nchar(b, "bytes")) + length(b) else NA_real_
+  }, 0)
+  data.frame(file = paths, head = head, now = now, delta = now - head, row.names = NULL)
 }
 
 patch_gate <- function(targets, repo = getwd(), days = 60, log = rework_log_read(repo),

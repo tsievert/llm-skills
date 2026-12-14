@@ -12,9 +12,15 @@
 
 lint_skills <- function(repo = find_repo_root(), skills = NULL) {
   stopifnot(requireNamespace("yaml", quietly = TRUE))
+  if (!dir.exists(repo)) stop("lint_skills(): '", repo, "' is not a directory. To lint one skill use lint_skills(skills = \"name\").")
   dirs <- list.dirs(repo, recursive = FALSE, full.names = TRUE)
   dirs <- dirs[file.exists(file.path(dirs, "SKILL.md"))]
-  if (!is.null(skills)) dirs <- dirs[basename(dirs) %in% skills]
+  if (!length(dirs)) stop("lint_skills(): no skill folders (with SKILL.md) under '", repo, "'. To lint one skill use lint_skills(skills = \"name\").", call. = FALSE)
+  if (!is.null(skills)) {
+    miss <- setdiff(skills, basename(dirs))
+    if (length(miss)) stop("lint_skills(): no skill folder named ", paste(miss, collapse = ", "), call. = FALSE)
+    dirs <- dirs[basename(dirs) %in% skills]
+  }
   out <- lapply(dirs, lint_one_skill)
   res <- do.call(rbind, c(list(new_findings()), out))
   res <- res[order(match(res$level, c("error", "warn", "info")), res$skill), ]

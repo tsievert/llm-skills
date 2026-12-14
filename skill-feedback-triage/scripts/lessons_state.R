@@ -23,13 +23,21 @@ triage_watermark <- function(agents = "AGENTS.md") {
   if (length(m)) m[[1]][2] else NULL
 }
 
+# The one writer for files these scripts own. Text-mode connections turn "\n" into CRLF on Windows, which made
+# tracked tsv and md files show as modified; a binary connection writes LF everywhere.
+write_lf <- function(lines, file, append = FALSE) {
+  con <- file(file, open = if (append) "ab" else "wb"); on.exit(close(con))
+  writeLines(lines, con, sep = "\n")
+  invisible(file)
+}
+
 triage_watermark_set <- function(time, agents = "AGENTS.md") {
   stopifnot(is.character(time), length(time) == 1, grepl("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$", time))
   x <- readLines(agents, warn = FALSE)
   line <- paste0("- Lessons usage watermark: ", time)
   i <- grep("^- Lessons usage watermark: ", x)
   if (length(i)) x[i[1]] <- line else x <- c(x, "", "## Lessons triage state", line)
-  writeLines(x, agents)
+  write_lf(x, agents)
   invisible(line)
 }
 
@@ -97,10 +105,13 @@ dispositions_add <- function(lessons, disposition, file, date = format(Sys.Date(
   rp <- new$disposition == "park" & new$key %in% old$key[old$disposition == "park"]
   new$date[rp] <- old$date[match(new$key[rp], old$key)]
   # A key already in the ledger is replaced, so the ledger can grow by fewer rows than entries given
-  if (!quiet) message("dispositions: ", sum(!new$key %in% old$key), " added, ", sum(new$key %in% old$key), " updated")
+  if (!quiet) {
+    message("dispositions: ", sum(!new$key %in% old$key), " added, ", sum(new$key %in% old$key), " updated")
+    if (any(new$key %in% old$key)) message("  updated: ", paste(new$key[new$key %in% old$key], collapse = "\n           "))
+  }
   old <- old[!old$key %in% new$key, , drop = FALSE]
   out <- rbind(old, new)
-  utils::write.table(out, file, sep = "\t", quote = FALSE, row.names = FALSE)
+  write_lf(utils::capture.output(utils::write.table(out, sep = "\t", quote = FALSE, row.names = FALSE)), file)
   invisible(out)
 }
 
