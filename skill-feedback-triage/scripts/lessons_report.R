@@ -72,6 +72,13 @@ lesson_print <- function(lessons, from = 1, n = 12, chars = 300) {
   invisible(rows)
 }
 
+# One line per entry (number, skill, type, title) for ranking tables; use instead of printing a data frame subset.
+lesson_index <- function(lessons, chars = 90) {
+  n <- if ("n" %in% names(lessons)) lessons$n else seq_len(nrow(lessons))
+  data.frame(n = n, skill = lessons$skill, type = lessons$type, title = substr(lessons$title, 1, chars),
+             stringsAsFactors = FALSE)
+}
+
 status_summary <- function(lessons) {
   note <- lessons$type %in% c("use-case", "worked-well")
   grp <- ifelse(lessons$status == "new", ifelse(note, "new (note-only)", "new (actionable)"), lessons$status)

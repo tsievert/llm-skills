@@ -71,8 +71,8 @@ Files from other machines go into the same `inbox` copy (names do not collide).
    supersedes an earlier unresolved one (outcome `reject`, reason superseded).
 3. **Scan the targets, then treat every entry as a hypothesis.** For each target file run `target_scan(L, D)` (`read_lessons.R`) as in
    [references/triage-method.md](references/triage-method.md) (recent edits, other entries naming it, recurring
-   closures) and read the whole file. Every run also show the top five of `usage_churn_table()`
-   (`scripts/churn.R`, ranked by commits since the last rework in `references/rework-log.tsv`).
+   closures) and read the whole file. Every run also show the top five of `usage_churn_table(usage = U)`
+   (`scripts/churn.R`, ranked by commits since the last rework).
    Treat every entry as a hypothesis: run the tiered research (`triage-checks.md`) per issue, record it in the
    ledger ([template](assets/research-ledger-template.md)) and pass `ledger_check()` (`scripts/ledger_check.R`). Reproduce a `bug` or `missing-guidance` entry
    naming a failing script, link or URL with one cheap test before parking or rejecting it. Grep the named skill and `HISTORY.md` for the entry's

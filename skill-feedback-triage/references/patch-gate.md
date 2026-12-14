@@ -26,7 +26,8 @@ A deferral older than a logged rework of the same file no longer counts. Several
 skill in one run are one topic: ask whether a restructure of that reference would absorb them.
 
 Standard reason for a flag that comes only from the width rule (4 or more files in one skill): "small edits in a
-recently reworked file, no contradiction or overlap".
+recently reworked file, no contradiction or overlap". Several files of one skill with only this flag get one
+table line giving that reason; approving the table is the explicit choice for all of them.
 
 ## Records
 

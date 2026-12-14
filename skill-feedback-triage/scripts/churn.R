@@ -43,7 +43,9 @@ rework_log_read <- function(repo = getwd(),
   data.frame(commit = h[keep], file = vapply(parts, `[`, "", 3), lines = ifelse(is.na(nums), 1e6L, nums))
 }
 
+# Pass `usage = U` (read_usage()) or `loads` is NA; `uncovered` is NA for a skill never reworked (by design).
 usage_churn_table <- function(repo = getwd(), days = 60, usage = NULL, log = rework_log_read(repo), n = 5) {
+  if (is.numeric(repo)) stop("the first argument is the repo path; use usage_churn_table(usage = U, n = ", repo, ")", call. = FALSE)
   skills <- basename(dirname(Sys.glob(file.path(repo, "*", "SKILL.md"))))
   rows <- lapply(skills, function(s) {
     n <- function(d) length(.git_lines(repo, c("log", paste0("--since=", d, ".days"), "--pretty=format:%h", "--", shQuote(s))))

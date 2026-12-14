@@ -1728,3 +1728,10 @@ First use of the `rework` gate from `skill-feedback-triage`. The 1103-line, 66-f
 - Deferred (patch gate, width rule): `jw_core.R`, `jw_probe.R`, `test_pipeline.R`, `report.qmd`.
 - Checked: `lint_skills(skills = "job-opportunity-watch")` no findings, pipeline test folder run in a fresh process with no failures or skips. Not checked: `skills-ref validate`, a live paginated portal, the rendered report with a real ledger.
 - Untouched in the inbox (13 entries): keypoint-moseq location-aware memory, job-watch JS-only/console/title entries, patch-gate and hand-off friction entries, churn-table NA entry, web_search limit entry. Watermark not moved.
+
+## 2026-12-14: lessons triage, full run (19 remaining actionable entries)
+
+- Ledger: `research/lessons-triage-2026-12-14c-ledger.md`. Outcomes (33 entries recorded): 8 fix, 1 add-note, 5 already-present, 2 reject, 1 park (generic-title rows rejected unopened, 45-day clock from 2026-12-14), 1 needs-info (location-aware fit memory, awaits a retest on the newest versions), 15 no-change (use-case, worked-well, one worked step).
+- Fixes: report lists repeat JS-only portals with a re-investigation prompt; quiet headless pipeline run from the assistant (`callr::r_bg` with a log file, `callr_arguments` tested and does not silence it); patch-gate table line may defer several width-only files; `usage_churn_table` guard against a positional number and `usage = U` in the documented call; `lesson_index()` helper; same-day ledgers and git log before ranking. Deferrals recorded for `patch-gate.md` and triage `SKILL.md`.
+- Checked: `lint_skills()` (info only), `skills-ref validate` for both skills, helper and guard run. Not checked: a full job-watch run with the new quiet recipe on real data, the rendered report with the new wording.
+- Archive: usage watermark 2026-12-14T13:11:55; 4 inbox files moved to `processed/`, 4 kept (parked or needs-info entries) plus the current session's file.

@@ -54,7 +54,7 @@ outcomes. Let the user pick a subset (the `AskUser` tool suits this); run the fu
 `ledger_check()` and the gates for those issues, show their **final table and get approval before any edit** (a
 patch-gate result alone is not the table), and leave the rest untouched in the inbox (no dispositions, no watermark)
 for a later run. Key ranking rows and hand-off groups by `L$key` (file, skill, title), compare a brief's entry count with the filtered list first, and treat entries added after the grouping as a new batch. `parked_recheck`, `target_scan` and
-`patch_gate` run only for the chosen subset. Before building the table, batch-grep all entry key terms against the named skills in one pass.
+`patch_gate` run only for the chosen subset. Before ranking, list the same day's ledgers and `git log --since` and drop entries whose session predates a fix commit; `lesson_index(A)` gives the numbered one-line list for the ranking table. Before building the table, batch-grep all entry key terms against the named skills in one pass.
 
 ## Patch gate
 

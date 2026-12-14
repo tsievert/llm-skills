@@ -46,7 +46,9 @@ earlier conversation did: the run folder, `summary.md` and `jw_status()` are the
 - **Headless stages (s0-s3, s6):** `targets::tar_make(script = "<skill-dir>/assets/pipeline/_targets.R", store =
   "<data>/runs/<week>/_targets")` with `JW_ROOT`, `JW_SKILL` (and optionally `JW_WEEK`) set. It stops with
   `STAGE_PENDING` at s4, which is the intended hand-over to a new conversation. Run it as a background R process
-  or from the console; it does not need the assistant. Before a change to any stage function run the unit tests
+  or from the console; it does not need the assistant. From the assistant use
+  `callr::r_bg(function() targets::tar_make(reporter = "silent"), stdout = log, stderr = "2>&1", wd = root)` and read
+  only the log tail (`callr_arguments` does not silence the probe progress). Before a change to any stage function run the unit tests
   (`scripts/pipeline/tests/test_pipeline.R`, `test_stages.R`; s0 runs them too).
 - **Assistant stages (s4, s5):** open a new conversation, follow the stage reference, work in batches, close
   with `jw_stage_close()`.
